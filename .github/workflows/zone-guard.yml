@@ -1,0 +1,36 @@
+name: Zone guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  architecture-guard:
+    name: architecture-guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check module boundaries
+        run: python3 .github/scripts/check_architecture.py
+
+  zone-guard:
+    name: zone-guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require zone owner approval for foreign-zone changes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runZoneGuard = require('./.github/scripts/zone-guard.js');
+            await runZoneGuard({ github, context, core });

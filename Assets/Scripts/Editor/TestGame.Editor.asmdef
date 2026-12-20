@@ -1,0 +1,21 @@
+{
+    "name": "TestGame.Editor",
+    "rootNamespace": "TestGame.Editor",
+    "references": [
+        "TestGame.Core",
+        "TestGame.Gameplay",
+        "TestGame.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
