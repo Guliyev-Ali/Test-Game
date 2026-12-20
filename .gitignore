@@ -1,0 +1,65 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+.utmp/
+[Ee]xportedObj/
+[Ll]ocal[Bb]uilds/
+ProjectSettings/PackageManager.policy
+
+# Unity / IDE generated files
+*.csproj
+*.sln
+*.slnx
+*.unityproj
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+*.stackdump
+*.DotSettings.user
+.vs/
+.idea/
+.vscode/
+*.swp
+*~
+
+# Builds and exported packages
+*.apk
+*.aab
+*.app
+*.unitypackage
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+._*
+
+# Crash reports and logs
+crashlytics-build.properties
+*.log
+
+# Secrets (never commit)
+.env
+.env.*
+*.secret
+secrets/
