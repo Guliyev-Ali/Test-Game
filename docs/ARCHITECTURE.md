@@ -53,9 +53,13 @@ Assets/
   Scripts/
     Core/             bootstrap, контракты, события, сохранения, настройки, сервисы
       Contracts/      интерфейсы и события для связи модулей
+      TestGame.Core.asmdef
     Gameplay/         игровые системы
+      TestGame.Gameplay.asmdef
     UI/               HUD, меню, презентеры
+      TestGame.UI.asmdef
     Editor/           редакторные инструменты и валидаторы
+      TestGame.Editor.asmdef
   Settings/           URP-ассеты, volume-профили, renderer'ы (зона C)
   InputSystem_Actions.inputactions
 Packages/             manifest.json, packages-lock.json (зона C)
@@ -77,6 +81,17 @@ Core  ←  Gameplay
 - **Gameplay** — персонаж, управление, камера, взаимодействие, инвентарь, боевка, враги, триггеры, игровые правила. Зависит только от `Core` и Unity.
 - **UI** — HUD, меню, пауза, экраны настроек. Зависит от `Core` и контрактов; не содержит игровой логики и не вызывается из `Gameplay` напрямую.
 - **Editor** — редакторные скрипты и инструменты; в сборку не попадает, лежит в `Assets/Scripts/Editor/`.
+
+Границы модулей закреплены assembly definitions (проверяются компилятором Unity и CI `architecture-guard`):
+
+| Сборка | Файл | Ссылки | Что запрещено |
+|--------|------|--------|---------------|
+| `TestGame.Core` | `Assets/Scripts/Core/TestGame.Core.asmdef` | только Unity | `Gameplay`, `UI`, `TestGame.Editor`, `UnityEngine.UI`, `TMPro`, `Unity.InputSystem` |
+| `TestGame.Gameplay` | `Assets/Scripts/Gameplay/TestGame.Gameplay.asmdef` | `TestGame.Core`, `Unity.InputSystem` | `TestGame.UI`, `UnityEngine.UI`, `TMPro`, `TestGame.Editor` |
+| `TestGame.UI` | `Assets/Scripts/UI/TestGame.UI.asmdef` | `TestGame.Core`, `UnityEngine.UI`, `Unity.InputSystem` | `TestGame.Gameplay`, `TestGame.Editor` |
+| `TestGame.Editor` | `Assets/Scripts/Editor/TestGame.Editor.asmdef` | `TestGame.Core`, `TestGame.Gameplay`, `TestGame.UI`, `Unity.InputSystem` | только Editor-платформа |
+
+Важно: **физическое расположение файла в папке Gameplay не гарантирует, что код не про UI.** Если код в `Scripts/Gameplay` пытается использовать `TestGame.UI` или `UnityEngine.UI`, сборка не скомпилируется. Если нужно повлиять на UI — только событие/контракт из `Core`, а изменение контракта проходит через зону C и ревью владельца UI.
 
 Связь `Gameplay ↔ UI` — только через контракты и события из `Core` (например, `IDamageable`, `HealthChangedEvent`). Порядок работы:
 
@@ -103,7 +118,8 @@ Core  ←  Gameplay
 - Магические числа и конфиги — в `Assets/Data` (ScriptableObject) или `const`.
 - Editor-код — только в `Assets/Scripts/Editor/`.
 - Форматирование — по `.editorconfig` (4 пробела, LF).
-- Assembly Definition пока не используем; когда модули разрастутся — введём отдельным решением.
+- Границы модулей заданы asmdef-файлами (см. раздел 4). Не меняй состав ссылок в asmdef без отдельного PR и записи в `docs/DECISIONS.md`.
+- Не используй `UnityEngine.UI`, `TMPro`, `TestGame.UI` в `Core` и `Gameplay`; `TestGame.Gameplay` — в `UI`.
 
 ## 7. Ассеты и данные
 
@@ -111,3 +127,13 @@ Core  ←  Gameplay
 - Крупные исходники (PSD, .blend, сырое видео) и файлы > ~50 МБ — только по согласованию; при нехватке квоты LFS храним вне git (облако/диск) и кладём в репо только экспортированные игровые ассеты.
 - Чужие ассеты (модели, звуки, шрифты, музыка) — только с лицензией, совместимой с проектом, и записью в `CREDITS.md`.
 - Готовые сборки (`Build/`, `Builds/`, `*.apk`, `*.exe`) в git не коммитим — только артефакты CI или релизы.
+
+## 8. Защита границ
+
+- **CODEOWNERS** (`.github/CODEOWNERS`) — автоматически запрашивает ревью у владельца зоны, если PR меняет файлы этой зоны.
+- **Ruleset `main-protection`** — `Required approvals: 1`: никто не может смержить свой PR сам, нужен апрув хотя бы одного напарника. Галочка «Require review from Code Owners» не включается: у зоны один владелец, а GitHub не позволяет апрувить собственный PR.
+- **asmdef** — компилятор не даёт `Gameplay`/`Core` ссылаться на `UI` и `UnityEngine.UI`, а `UI` — на `Gameplay`.
+- **CI `Zone guard`** (`.github/workflows/zone-guard.yml`):
+  - `architecture-guard` — запускает `.github/scripts/check_architecture.py`: проверяет ссылки в asmdef и запрещённые `using`/упоминания неймспейсов в коде;
+  - `zone-guard` — проверяет, что PR, затронувший чужую зону, имеет апрув (`APPROVED`) от владельца этой зоны; если владелец позже запросил изменения или его апрув снят — проверка падает.
+- Локально перед PR: `python .github/scripts/check_architecture.py`.

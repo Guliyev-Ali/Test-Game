@@ -58,9 +58,19 @@ git switch -c <type>/<short-name>
 - Один публичный класс = один файл с тем же именем.
 - Поля, которые видны в инспекторе: `[SerializeField] private`, не `public`.
 - Не вызывай `FindObjectOfType` / `GameObject.Find` в `Update`; кэшируй ссылки.
-- Зависимости модулей: `UI → Core`, `Gameplay → Core`, `Core` не зависит от `UI` и `Gameplay`. Связь между `Gameplay` и `UI` — через события/контракты в `Core`.
-- Новые общие интерфейсы, события и структуры данных сначала добавляй в `Assets/Scripts/Core/` (контракт), затем реализуй.
+- **Границы модулей заданы assembly definitions (asmdef), изменения проверяет компилятор Unity:**
+  - `TestGame.Core` (`Assets/Scripts/Core/TestGame.Core.asmdef`) — без ссылок на Gameplay, UI, Editor, Input System и `UnityEngine.UI`;
+  - `TestGame.Gameplay` (`Assets/Scripts/Gameplay/TestGame.Gameplay.asmdef`) — ссылается только на `TestGame.Core` и `Unity.InputSystem`; **нельзя** `TestGame.UI`, `UnityEngine.UI`, `TMPro`, `Unity.TextMeshPro`;
+  - `TestGame.UI` (`Assets/Scripts/UI/TestGame.UI.asmdef`) — ссылается на `TestGame.Core`, `UnityEngine.UI`, `Unity.InputSystem`; **нельзя** `TestGame.Gameplay`;
+  - `TestGame.Editor` (`Assets/Scripts/Editor/TestGame.Editor.asmdef`) — только Editor.
+  - Менять состав ссылок в asmdef — только отдельным PR по согласованию и с записью в `docs/DECISIONS.md`.
+- **UI и Gameplay не зависят друг от друга напрямую.** Gameplay влияет на UI только через контракты и события в `Assets/Scripts/Core/Contracts/` (например, `HealthChanged`, `AmmoChanged`). Если для задачи нужно, чтобы UI реагировал иначе:
+  - не лезь в `Assets/Scripts/UI`, `Assets/Prefabs/UI` и не используй `UnityEngine.UI` / `TestGame.UI` из Gameplay;
+  - опиши в Issue/PR, какой контракт или событие нужен; изменения в `Core` идут через зону C, а PR, влияющий на UI, обязательно смотрит `@toggi36`;
+  - в PR отметь пункт «Влияет на UI» и запроси ревью у владельца UI.
+- Новые общие интерфейсы, события и структуры данных сначала добавляй в `Assets/Scripts/Core/Contracts/` (контракт), затем реализуй.
 - Editor-скрипты — только в `Assets/Scripts/Editor/`.
+- Перед PR локально запускай проверку границ: `python .github/scripts/check_architecture.py`.
 - Комментарии — коротко и по делу, на русском или английском (в рамках файла единообразно).
 - Не добавляй новые пакеты в `Packages/manifest.json` без согласования.
 
@@ -91,7 +101,7 @@ git push -u origin <branch-name>
 - Заголовок PR — по Conventional Commits, описание — по шаблону `.github/PULL_REQUEST_TEMPLATE.md`.
 - В PR обязательно: что сделано, как проверить, какие файлы/сцены/префабы затронуты, скрин/видео для визуальных изменений, риски.
 - Один PR — одна задача и, по возможности, одна зона. Крупные задачи — несколькими PR.
-- Ревью: попроси апрув у одного из напарников (люди, не твой агент). Мелкие `docs/`/`chore/` правки можно мержить самому, если команда договорилась.
+- Ревью: **любой PR требует минимум одного апрува напарника** (Required approvals: 1 в ruleset; сам свои PR мержить не можешь). CODEOWNERS автоматически зовёт владельца затронутой зоны. Если PR затрагивает чужую зону (включая asmdef, контракты в `Core`, файлы `UI`/`Gameplay`), **обязателен апрув именно владельца этой зоны** — это проверяет CI `zone-guard`. Мелкие `docs/`/`chore/` тоже требуют одного апрува напарника.
 - После merge подтяни `main` к себе:
 
 ```bash
@@ -105,6 +115,8 @@ git pull --ff-only origin main
 - [ ] Проект компилируется без ошибок; в Console нет новых ошибок.
 - [ ] Изменение проверено в Play Mode (написать в PR, что именно проверял).
 - [ ] Нет конфликтов с `main`; все `.meta` на месте; нет лишних/сгенерированных файлов.
+- [ ] `python .github/scripts/check_architecture.py` проходит; CI `architecture-guard` зелёный.
+- [ ] Если затронута чужая зона — есть апрув её владельца; CI `zone-guard` зелёный.
 - [ ] `docs/TASKS.md` и Issue обновлены; при изменении архитектуры/договорённостей обновлён `docs/DECISIONS.md`.
 - [ ] PR открыт, описание заполнено, ревью получено, ветка удалена после merge.
 
