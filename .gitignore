@@ -13,6 +13,9 @@
 [Ll]ocal[Bb]uilds/
 ProjectSettings/PackageManager.policy
 
+# Unity-generated Project Auditor settings
+ProjectSettings/ProjectAuditorSettings.asset
+
 # Unity / IDE generated files
 *.csproj
 *.sln
