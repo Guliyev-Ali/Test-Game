@@ -16,9 +16,9 @@
 
 | Зона | Роль | Владелец | Основные файлы и папки |
 |------|------|----------|------------------------|
-| **A** | Gameplay / Systems | `<имя>` | `Assets/Scripts/Gameplay/**`, `Assets/Prefabs/Gameplay/**`, `Assets/Data/Gameplay/**` |
-| **B** | UI / Content / Levels | `<имя>` | `Assets/Scripts/UI/**`, `Assets/Prefabs/UI/**`, `Assets/Scenes/Levels/**`, `Assets/Art/**`, `Assets/Audio/**` |
-| **C** | Core / Build / Integration | `<имя>` | `Assets/Scripts/Core/**`, `Assets/Scripts/Editor/**`, `Assets/Settings/**`, `Assets/Scenes/Main.unity`, `Packages/**`, `ProjectSettings/**`, `.github/**` |
+| **A** | Gameplay / Systems | `Fransizko` | `Assets/Scripts/Gameplay/**`, `Assets/Prefabs/Gameplay/**`, `Assets/Data/Gameplay/**` |
+| **B** | UI / Content / Levels | `toggi36` | `Assets/Scripts/UI/**`, `Assets/Prefabs/UI/**`, `Assets/Scenes/Levels/**`, `Assets/Art/**`, `Assets/Audio/**` |
+| **C** | Core / Build / Integration | `Guliyev-Ali` | `Assets/Scripts/Core/**`, `Assets/Scripts/Editor/**`, `Assets/Settings/**`, `Assets/Scenes/Main.unity`, `Packages/**`, `ProjectSettings/**`, `.github/**` |
 | **Все** | Документация и договорённости | все | `AGENTS.md`, `docs/**` — отдельным PR, желательно с апрувом напарника |
 
 Это стартовое распределение. Если удобнее поделить иначе — поправьте таблицу отдельным PR и зафиксируйте в `DECISIONS.md`.
