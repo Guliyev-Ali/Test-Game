@@ -1,0 +1,25 @@
+# CODEOWNERS — автоматические ревьюеры по зонам.
+# Зоны описаны в docs/ARCHITECTURE.md. GitHub читает этот файл из .github/CODEOWNERS.
+# Если PR меняет файл из зоны, GitHub сам запросит ревью у владельца зоны.
+
+# Зона A — Gameplay / Systems (@Fransizko)
+/Assets/Scripts/Gameplay/     @Fransizko
+/Assets/Prefabs/Gameplay/     @Fransizko
+/Assets/Data/Gameplay/        @Fransizko
+
+# Зона B — UI / Content / Levels (@toggi36)
+/Assets/Scripts/UI/           @toggi36
+/Assets/Prefabs/UI/           @toggi36
+/Assets/Scenes/Levels/        @toggi36
+/Assets/Art/                  @toggi36
+/Assets/Audio/                @toggi36
+
+# Зона C — Core / Build / Integration (@Guliyev-Ali)
+/Assets/Scripts/Core/         @Guliyev-Ali
+/Assets/Scripts/Editor/       @Guliyev-Ali
+/Assets/Settings/             @Guliyev-Ali
+/Assets/Scenes/Main.unity     @Guliyev-Ali
+/Packages/                    @Guliyev-Ali
+/ProjectSettings/             @Guliyev-Ali
+/.github/                     @Guliyev-Ali
+/AGENTS.md                    @Guliyev-Ali
