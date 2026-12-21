@@ -33,7 +33,7 @@
 - Правила для людей и ИИ-агентов: [`AGENTS.md`](AGENTS.md).
 - Архитектура и зоны ответственности: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - Принятые решения (ADR): [`docs/DECISIONS.md`](docs/DECISIONS.md).
-- Задачи: GitHub Issues / Projects и список в [`docs/TASKS.md`](docs/TASKS.md).
+- Задачи для ИИ-агентов: [`docs/TASKS.md`](docs/TASKS.md). Статусы и галочки там не ведём — распределяем на созвонах.
 
 ## Структура проекта
 
