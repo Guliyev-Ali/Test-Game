@@ -416,6 +416,7 @@ GameObject:
   - component: {fileID: 3186819823437049542}
   - component: {fileID: 2832306078730593256}
   - component: {fileID: 4029708741930744741}
+  - component: {fileID: 4090698147700547403}
   m_Layer: 0
   m_Name: Doctor
   m_TagString: Untagged
@@ -517,6 +518,7 @@ MonoBehaviour:
   _sightBlockers:
     serializedVersion: 2
     m_Bits: 4294967291
+  _startDormant: 0
 --- !u!114 &4029708741930744741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -543,6 +545,23 @@ MonoBehaviour:
   _swingSpeed: 8
   _deathTilt: -85
   _deathDuration: 0.9
+--- !u!114 &4090698147700547403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2110775214662934749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eed8313cdf1df7a4b9b3b67813a4c5a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.DoctorBoss
+  _guardedDamageShare: 0.15
+  _behindAngle: 110
+  _reachInterval: {x: 6, y: 9}
+  _reachDuration: 3.5
+  _lamp: {fileID: 0}
 --- !u!1 &2140129010653810245
 GameObject:
   m_ObjectHideFlags: 0

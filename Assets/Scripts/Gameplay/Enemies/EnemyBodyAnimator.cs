@@ -71,6 +71,13 @@ namespace TestGame.Gameplay
             }
         }
 
+        /// <summary>Raises the arms high and keeps them there (a boss phase), or lowers them again.</summary>
+        public void SetArmsUp(bool up, float seconds = 0.5f)
+        {
+            _raiseTarget = up ? 1.25f : 0f;
+            _raiseSpeed = 1.25f / Mathf.Max(seconds, 0.05f);
+        }
+
         private void OnAttackStarted(EnemyAI ai)
         {
             _raiseTarget = 1f;
