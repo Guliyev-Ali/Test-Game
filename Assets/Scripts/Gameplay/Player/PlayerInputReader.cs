@@ -17,6 +17,7 @@ namespace TestGame.Gameplay
         private InputAction _crouch;
         private InputAction _jump;
         private InputAction _interact;
+        private InputAction _flashlight;
 
         public Vector2 Move => Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
         public Vector2 Look => _look.ReadValue<Vector2>();
@@ -28,6 +29,7 @@ namespace TestGame.Gameplay
         public bool IsCrouchHeld => _crouch.IsPressed();
         public bool WasJumpPressed => _jump.WasPressedThisFrame();
         public bool WasInteractPressed => _interact.WasPressedThisFrame();
+        public bool WasFlashlightPressed => _flashlight.WasPressedThisFrame();
 
         private void Awake()
         {
@@ -38,6 +40,7 @@ namespace TestGame.Gameplay
             _crouch = _map.FindAction("Crouch", throwIfNotFound: true);
             _jump = _map.FindAction("Jump", throwIfNotFound: true);
             _interact = _map.FindAction("Interact", throwIfNotFound: true);
+            _flashlight = _map.FindAction("Flashlight", throwIfNotFound: true);
         }
 
         private void OnEnable() => _map.Enable();
