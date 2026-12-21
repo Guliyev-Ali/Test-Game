@@ -45,6 +45,8 @@ namespace TestGame.Gameplay
         private int _patrolIndex;
         private bool _strikeDone;
         private bool _warnedOffMesh;
+        private float _speedMultiplier = 1f;
+        private float _attackSpeedMultiplier = 1f;
 
         /// <summary>Raised when a strike starts winding up.</summary>
         public event Action<EnemyAI> AttackStarted;
@@ -64,8 +66,32 @@ namespace TestGame.Gameplay
         /// <summary>True until <see cref="Wake"/>: the enemy stands still and senses nothing.</summary>
         public bool IsDormant { get; private set; }
 
-        /// <summary>True while something else (a boss phase) holds the enemy in place.</summary>
+        /// <summary>True while something else (a stagger) holds the enemy in place.</summary>
         public bool IsHeld { get; private set; }
+
+        /// <summary>Multiplies the chase speed, for example when a boss gets angry. 1 is normal.</summary>
+        public float SpeedMultiplier
+        {
+            get => _speedMultiplier;
+            set
+            {
+                _speedMultiplier = Mathf.Max(0.1f, value);
+                if (State == EnemyState.Chase && OnNavMesh())
+                    _agent.speed = _config.ChaseSpeed * _speedMultiplier;
+            }
+        }
+
+        /// <summary>Makes strikes faster (wind-up and recovery). 1 is normal.</summary>
+        public float AttackSpeedMultiplier
+        {
+            get => _attackSpeedMultiplier;
+            set => _attackSpeedMultiplier = Mathf.Max(0.1f, value);
+        }
+
+        /// <summary>Seconds from the start of a strike until it lands, with the attack speed applied.</summary>
+        public float AttackWindup => _config.AttackWindup / _attackSpeedMultiplier;
+
+        private float AttackRecovery => _config.AttackRecovery / _attackSpeedMultiplier;
 
         public EnemyState State { get; private set; }
         public bool CanSeeTarget { get; private set; }
@@ -261,7 +287,7 @@ namespace TestGame.Gameplay
             if (_target != null)
                 FaceTowards(_target.position);
 
-            if (!_strikeDone && elapsed >= _config.AttackWindup)
+            if (!_strikeDone && elapsed >= AttackWindup)
             {
                 _strikeDone = true;
                 bool hit = TargetAlive && InStrikeZone();
@@ -271,7 +297,7 @@ namespace TestGame.Gameplay
                 AttackLanded?.Invoke(this, hit);
             }
 
-            if (elapsed >= _config.AttackWindup + _config.AttackRecovery)
+            if (elapsed >= AttackWindup + AttackRecovery)
                 EnterState(TargetAlive ? EnemyState.Chase : EnemyState.Patrol);
         }
 
@@ -298,7 +324,7 @@ namespace TestGame.Gameplay
 
                 case EnemyState.Chase:
                     _agent.isStopped = false;
-                    _agent.speed = _config.ChaseSpeed;
+                    _agent.speed = _config.ChaseSpeed * _speedMultiplier;
                     _agent.stoppingDistance = _config.AttackRange * 0.8f;
                     break;
 

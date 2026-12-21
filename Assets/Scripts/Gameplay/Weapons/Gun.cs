@@ -190,7 +190,11 @@ namespace TestGame.Gameplay
             if (target == null || !target.IsAlive)
                 return false;
 
-            target.TakeDamage(new DamageInfo(_config.Damage, gameObject));
+            float damage = _config.Damage;
+            if (hit.collider.TryGetComponent(out WeakSpot weakSpot))
+                damage *= weakSpot.DamageMultiplier;
+
+            target.TakeDamage(new DamageInfo(damage, gameObject));
             return true;
         }
 
