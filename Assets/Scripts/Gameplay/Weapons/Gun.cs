@@ -44,6 +44,9 @@ namespace TestGame.Gameplay
                 ? 1f - Mathf.Clamp01((_reloadEndTime - Time.time) / _config.ReloadTime)
                 : 0f;
 
+        /// <summary>Spare rounds already out of their boxes.</summary>
+        public int LooseReserve => _looseReserve;
+
         private int Boxes => _items != null ? _items.CountOf(_config.AmmoItemId) : 0;
 
         private void Awake()
@@ -129,6 +132,15 @@ namespace TestGame.Gameplay
                 return;
 
             _looseReserve += rounds;
+            Report();
+        }
+
+        /// <summary>Puts back saved ammo, for loading a checkpoint.</summary>
+        internal void Restore(int inMagazine, int looseReserve)
+        {
+            IsReloading = false;
+            _inMagazine = Mathf.Clamp(inMagazine, 0, _config.MagazineSize);
+            _looseReserve = Mathf.Max(0, looseReserve);
             Report();
         }
 

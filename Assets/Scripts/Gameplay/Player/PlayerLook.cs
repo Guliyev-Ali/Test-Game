@@ -44,6 +44,17 @@ namespace TestGame.Gameplay
             _cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }
 
+        /// <summary>Up/down angle of the view, for saving and loading.</summary>
+        internal float Pitch
+        {
+            get => _pitch;
+            set
+            {
+                _pitch = Mathf.Clamp(value, -_config.MaxPitch, _config.MaxPitch);
+                _cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
+        }
+
         private static void SetCursorLocked(bool locked)
         {
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;

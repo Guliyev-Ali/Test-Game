@@ -106,6 +106,14 @@ namespace TestGame.Gameplay
             return true;
         }
 
+        /// <summary>Puts back a saved charge and on/off state, for loading a checkpoint.</summary>
+        internal void Restore(float charge, bool on)
+        {
+            _charge = Mathf.Clamp(charge, 0f, _config.MaxCharge);
+            SetOn(on);
+            Report(force: true);
+        }
+
         private void UpdateBrightness()
         {
             if (!IsOn)

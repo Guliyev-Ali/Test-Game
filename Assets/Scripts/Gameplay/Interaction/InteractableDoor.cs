@@ -38,6 +38,20 @@ namespace TestGame.Gameplay
             _locked = !string.IsNullOrWhiteSpace(_requiredKeyId);
         }
 
+        internal bool IsLocked => _locked;
+        internal bool IsOpen => _open;
+
+        /// <summary>Puts the door into a saved state at once, for loading a checkpoint.</summary>
+        internal void Restore(bool locked, bool open)
+        {
+            _locked = locked;
+            _open = open && !locked;
+            _moving = false;
+            // Saved open doors swing to the default side; good enough until doors remember the side.
+            _goal = _open ? _closed * Quaternion.Euler(0f, 90f, 0f) : _closed;
+            _hinge.localRotation = _goal;
+        }
+
         public bool CanInteract(GameObject interactor) =>
             isActiveAndEnabled && !_moving && (!_locked || HasKey(interactor));
 

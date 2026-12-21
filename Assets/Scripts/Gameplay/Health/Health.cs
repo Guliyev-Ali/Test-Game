@@ -101,6 +101,14 @@ namespace TestGame.Gameplay
             SetCurrent(Max);
         }
 
+        /// <summary>Sets health to a saved value, for loading a checkpoint.</summary>
+        internal void RestoreCurrent(float value)
+        {
+            StopBandage();
+            _lastHitTime = float.NegativeInfinity;
+            SetCurrent(value);
+        }
+
         private IEnumerator HealOverTime(float amount, float duration)
         {
             float healed = 0f;
