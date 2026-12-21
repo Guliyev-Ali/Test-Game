@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,6 +12,7 @@ namespace TestGame.Gameplay
     /// items picked up, doors unlocked, scares seen and enemies killed. Kept in memory for the play session;
     /// saving to disk comes later.
     /// </summary>
+    [NoAutoStaticsCleanup] // ResetForPlayMode clears the save and the listeners when Play Mode starts.
     public static class Checkpoint
     {
         private const string PlayerTag = "Player";
