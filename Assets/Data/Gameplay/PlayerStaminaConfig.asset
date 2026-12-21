@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 984d376107c9dda47858054e35a31e66, type: 3}
+  m_Name: PlayerStaminaConfig
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.StaminaConfig
+  _maxStamina: 100
+  _sprintCostPerSecond: 18
+  _jumpCost: 8
+  _recoveryPerSecond: 16
+  _recoveryDelay: 1
+  _recoveryWhileMovingShare: 0.6
+  _exhaustedUntil: 30
+  _exhaustedExtraDelay: 1
