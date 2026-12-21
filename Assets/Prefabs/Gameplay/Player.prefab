@@ -644,6 +644,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.CollectedItems
   _input: {fileID: 1210522772144670286}
+  _disableWhileOpen:
+  - {fileID: 5727003378759150402}
+  - {fileID: 1693247659947175249}
+  - {fileID: 7852821444310650944}
+  - {fileID: 1014382753033184496}
+  _pauseWhileOpen: 0
   _startItems:
   - Id: p9_pistol
     DisplayName: P9 pistol

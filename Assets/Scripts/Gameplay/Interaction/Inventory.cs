@@ -7,7 +7,8 @@ namespace TestGame.Gameplay
 {
     /// <summary>
     /// The player's inventory: six slots. Items of the same id stack up to their limit; a full inventory refuses
-    /// new items. Number keys 1-6 select a slot and use what is in it through the <see cref="IInventoryItemUser"/>
+    /// new items. I or Tab opens and closes it: while it is open the player stands still, cannot shoot and gets the
+    /// mouse cursor to click slots (the window itself is UI, zone B). Number keys 1-6 select a slot and use what is in it through the <see cref="IInventoryItemUser"/>
     /// components on the same object (medicine heals, a battery goes into the flashlight, a weapon is drawn).
     /// Keys and ammo are used by doors and guns directly. Reports to the UI through
     /// <see cref="GameEvents.InventoryChanged"/>.
@@ -38,6 +39,10 @@ namespace TestGame.Gameplay
         }
 
         [SerializeField] private PlayerInputReader _input;
+        [Tooltip("Turned off while the inventory is open: look, movement, interaction, weapons.")]
+        [SerializeField] private Behaviour[] _disableWhileOpen = Array.Empty<Behaviour>();
+        [Tooltip("Stop the game while the inventory is open. Off: the world keeps moving, which is scarier.")]
+        [SerializeField] private bool _pauseWhileOpen;
         [Tooltip("Items the player starts with, for example the pistol.")]
         [SerializeField] private StartItem[] _startItems = Array.Empty<StartItem>();
 
@@ -45,6 +50,9 @@ namespace TestGame.Gameplay
         private readonly Slot[] _slots = CreateSlots();
         private readonly List<IInventoryItemUser> _users = new();
         private int _selected = -1;
+        private bool[] _wasEnabled = Array.Empty<bool>();
+        private float _timeScaleBefore = 1f;
+        private Health _health;
 
         /// <summary>Raised with the item id after an item was added or removed.</summary>
         public event Action<string> Changed;
@@ -52,7 +60,13 @@ namespace TestGame.Gameplay
         /// <summary>Raised when the selected slot changes.</summary>
         public event Action<Inventory> SelectionChanged;
 
+        /// <summary>Raised when the inventory opens or closes.</summary>
+        public event Action<Inventory> OpenChanged;
+
         public int SelectedIndex => _selected;
+
+        /// <summary>True while the inventory window is open.</summary>
+        public bool IsOpen { get; private set; }
 
         private static Slot[] CreateSlots()
         {
@@ -63,8 +77,11 @@ namespace TestGame.Gameplay
             return slots;
         }
 
+        private void OnDisable() => SetOpen(false);
+
         private void Awake()
         {
+            _health = GetComponent<Health>();
             GetComponents(_users);
             foreach (StartItem item in _startItems)
             {
@@ -80,6 +97,11 @@ namespace TestGame.Gameplay
         {
             if (_input == null)
                 return;
+
+            if (_input.WasInventoryPressed)
+                SetOpen(!IsOpen);
+            else if (IsOpen && _input.WasClosePressed)
+                SetOpen(false);
 
             int pressed = _input.SlotKeyPressed;
             if (pressed >= 0)
@@ -185,6 +207,53 @@ namespace TestGame.Gameplay
 
             Slot slot = _slots[index];
             return new InventorySlot(slot.Id, slot.DisplayName, slot.Kind, slot.Count);
+        }
+
+        /// <summary>Opens or closes the inventory window.</summary>
+        public void SetOpen(bool open)
+        {
+            if (IsOpen == open)
+                return;
+
+            IsOpen = open;
+            if (open)
+            {
+                _wasEnabled = new bool[_disableWhileOpen.Length];
+                for (int i = 0; i < _disableWhileOpen.Length; i++)
+                {
+                    Behaviour part = _disableWhileOpen[i];
+                    _wasEnabled[i] = part != null && part.enabled;
+                    if (part != null)
+                        part.enabled = false;
+                }
+
+                // PlayerLook frees the cursor when it turns off; make sure of it anyway.
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                if (_pauseWhileOpen)
+                {
+                    _timeScaleBefore = Time.timeScale;
+                    Time.timeScale = 0f;
+                }
+
+                if (_selected < 0)
+                    Select(NextFilled(+1));
+            }
+            else
+            {
+                // A dead player's controls stay off. Otherwise only what the inventory turned off comes back.
+                bool alive = _health == null || _health.IsAlive;
+                for (int i = 0; alive && i < _disableWhileOpen.Length && i < _wasEnabled.Length; i++)
+                {
+                    if (_disableWhileOpen[i] != null && _wasEnabled[i])
+                        _disableWhileOpen[i].enabled = true;
+                }
+
+                if (_pauseWhileOpen)
+                    Time.timeScale = _timeScaleBefore;
+            }
+
+            OpenChanged?.Invoke(this);
         }
 
         /// <summary>Selects a slot, or nothing with -1.</summary>

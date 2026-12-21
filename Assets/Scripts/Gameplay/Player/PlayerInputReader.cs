@@ -60,6 +60,19 @@ namespace TestGame.Gameplay
             }
         }
 
+        /// <summary>I or Tab: open or close the inventory. Read from the keyboard until the action map has it.</summary>
+        public bool WasInventoryPressed
+        {
+            get
+            {
+                Keyboard keyboard = Keyboard.current;
+                return keyboard != null && (keyboard.iKey.wasPressedThisFrame || keyboard.tabKey.wasPressedThisFrame);
+            }
+        }
+
+        /// <summary>Esc: close an open window such as the inventory.</summary>
+        public bool WasClosePressed => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+
         // Previous / Next are bound to 1 / 2 on the keyboard as well; there the number keys pick slots instead.
         public bool WasPreviousSlotPressed => WasPressedOnGamepad(_previous);
         public bool WasNextSlotPressed => WasPressedOnGamepad(_next);
