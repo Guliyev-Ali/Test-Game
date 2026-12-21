@@ -557,10 +557,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eed8313cdf1df7a4b9b3b67813a4c5a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.DoctorBoss
-  _guardedDamageShare: 0.15
+  _guardedDamageShare: 0.4
   _behindAngle: 110
-  _reachInterval: {x: 6, y: 9}
-  _reachDuration: 3.5
+  _reachInterval: {x: 4, y: 6}
+  _reachDuration: 3
+  _openColor: {r: 0.85, g: 0.12, b: 0.08, a: 1}
   _lamp: {fileID: 0}
 --- !u!1 &2140129010653810245
 GameObject:

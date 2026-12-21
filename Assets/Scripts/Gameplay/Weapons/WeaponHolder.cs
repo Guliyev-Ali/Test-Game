@@ -22,6 +22,8 @@ namespace TestGame.Gameplay
 
         public Gun Equipped => _equipped;
 
+        public System.Collections.Generic.IReadOnlyList<Gun> Guns => _guns;
+
         public string EquippedItemId => _equipped != null ? _equipped.Config.ItemId : string.Empty;
 
         private void OnEnable()
