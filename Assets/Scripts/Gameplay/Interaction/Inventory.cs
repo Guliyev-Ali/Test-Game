@@ -77,7 +77,23 @@ namespace TestGame.Gameplay
             return slots;
         }
 
-        private void OnDisable() => SetOpen(false);
+        private bool CanOpen => (_health == null || _health.IsAlive) &&
+                                (_input == null || _input.isActiveAndEnabled);
+
+        private void OnEnable()
+        {
+            if (_health != null)
+                _health.Died += OnDied;
+        }
+
+        private void OnDisable()
+        {
+            if (_health != null)
+                _health.Died -= OnDied;
+            SetOpen(false);
+        }
+
+        private void OnDied(Health health) => SetOpen(false);
 
         private void Awake()
         {
@@ -95,7 +111,7 @@ namespace TestGame.Gameplay
 
         private void Update()
         {
-            if (_input == null)
+            if (_input == null || !CanOpen)
                 return;
 
             if (_input.WasInventoryPressed)
@@ -212,7 +228,7 @@ namespace TestGame.Gameplay
         /// <summary>Opens or closes the inventory window.</summary>
         public void SetOpen(bool open)
         {
-            if (IsOpen == open)
+            if (IsOpen == open || (open && !CanOpen))
                 return;
 
             IsOpen = open;
