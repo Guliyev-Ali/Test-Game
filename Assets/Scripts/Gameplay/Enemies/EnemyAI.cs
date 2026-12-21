@@ -26,6 +26,8 @@ namespace TestGame.Gameplay
         [SerializeField] private Transform _target;
         [Tooltip("Layers that block the enemy's sight.")]
         [SerializeField] private LayerMask _sightBlockers = Physics.DefaultRaycastLayers;
+        [Tooltip("Stand still and sense nothing until Wake is called (or it is hurt). For bosses.")]
+        [SerializeField] private bool _startDormant;
 
         private static readonly List<EnemyAI> ActiveEnemies = new();
 
@@ -57,7 +59,13 @@ namespace TestGame.Gameplay
         public static IReadOnlyList<EnemyAI> Active => ActiveEnemies;
 
         /// <summary>True while the enemy is after its target (chasing or striking).</summary>
-        public bool IsHunting => State == EnemyState.Chase || State == EnemyState.Attack;
+        public bool IsHunting => !IsDormant && (State == EnemyState.Chase || State == EnemyState.Attack);
+
+        /// <summary>True until <see cref="Wake"/>: the enemy stands still and senses nothing.</summary>
+        public bool IsDormant { get; private set; }
+
+        /// <summary>True while something else (a boss phase) holds the enemy in place.</summary>
+        public bool IsHeld { get; private set; }
 
         public EnemyState State { get; private set; }
         public bool CanSeeTarget { get; private set; }
@@ -76,6 +84,7 @@ namespace TestGame.Gameplay
             _agent.angularSpeed = _config.TurnSpeed;
             _agent.acceleration = _config.Acceleration;
             _home = transform.position;
+            IsDormant = IsDormant || _startDormant; // An encounter may have put it to sleep already.
         }
 
         private void OnEnable()
@@ -115,6 +124,14 @@ namespace TestGame.Gameplay
             if (State == EnemyState.Dead || !OnNavMesh())
                 return;
 
+            if (IsDormant || IsHeld)
+            {
+                _agent.isStopped = true;
+                if (IsHeld && _target != null)
+                    FaceTowards(_target.position);
+                return;
+            }
+
             if (Time.time >= _nextSightCheck)
             {
                 _nextSightCheck = Time.time + SightInterval;
@@ -133,6 +150,42 @@ namespace TestGame.Gameplay
                 case EnemyState.Search: UpdateSearch(); break;
                 case EnemyState.Attack: UpdateAttack(); break;
             }
+        }
+
+        /// <summary>Puts the enemy to sleep until <see cref="Wake"/>.</summary>
+        public void SetDormant()
+        {
+            if (State != EnemyState.Dead)
+                IsDormant = true;
+        }
+
+        /// <summary>Wakes a dormant enemy and sends it straight after its target.</summary>
+        public void Wake()
+        {
+            if (!IsDormant || State == EnemyState.Dead)
+                return;
+
+            IsDormant = false;
+            if (_target != null)
+            {
+                _lastKnownPosition = _target.position;
+                _lastSeenTime = Time.time;
+            }
+
+            EnterState(EnemyState.Chase);
+        }
+
+        /// <summary>
+        /// Holds the enemy in place (it keeps facing its target) or lets it go again. Releasing goes back to the chase.
+        /// </summary>
+        public void SetHeld(bool held)
+        {
+            if (IsHeld == held || State == EnemyState.Dead)
+                return;
+
+            IsHeld = held;
+            if (!held)
+                EnterState(TargetAlive ? EnemyState.Chase : EnemyState.Patrol);
         }
 
         private void UpdatePatrol()
@@ -312,6 +365,12 @@ namespace TestGame.Gameplay
         {
             if (State == EnemyState.Dead || !_health.IsAlive)
                 return;
+
+            if (IsDormant)
+            {
+                Wake();
+                return;
+            }
 
             // Being hurt gives the attacker away, even from behind or in the dark.
             Vector3 from = damage.Source != null ? damage.Source.transform.position : transform.position;
