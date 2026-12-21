@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fa0655d834b6754e98be8016cc2866e, type: 3}
+  m_Name: PistolWeaponConfig
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.WeaponConfig
+  _displayName: P9 Pistol
+  _damage: 35
+  _fireInterval: 0.22
+  _range: 60
+  _spreadAngle: 0.6
+  _hitLayers:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  _magazineSize: 8
+  _startInMagazine: 8
+  _startReserve: 0
+  _ammoItemId: ammo_9mm
+  _roundsPerBox: 8
+  _reloadTime: 1.5
+  _autoReloadWhenEmpty: 1
+  _recoilKick: 8
+  _recoilBack: 0.05
+  _recoilRecovery: 10
+  _muzzleFlashTime: 0.05

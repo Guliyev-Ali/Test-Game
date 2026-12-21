@@ -18,6 +18,8 @@ namespace TestGame.Gameplay
         private InputAction _jump;
         private InputAction _interact;
         private InputAction _flashlight;
+        private InputAction _attack;
+        private InputAction _reload;
 
         public Vector2 Move => Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
         public Vector2 Look => _look.ReadValue<Vector2>();
@@ -30,6 +32,8 @@ namespace TestGame.Gameplay
         public bool WasJumpPressed => _jump.WasPressedThisFrame();
         public bool WasInteractPressed => _interact.WasPressedThisFrame();
         public bool WasFlashlightPressed => _flashlight.WasPressedThisFrame();
+        public bool WasAttackPressed => _attack.WasPressedThisFrame();
+        public bool WasReloadPressed => _reload.WasPressedThisFrame();
 
         private void Awake()
         {
@@ -41,6 +45,8 @@ namespace TestGame.Gameplay
             _jump = _map.FindAction("Jump", throwIfNotFound: true);
             _interact = _map.FindAction("Interact", throwIfNotFound: true);
             _flashlight = _map.FindAction("Flashlight", throwIfNotFound: true);
+            _attack = _map.FindAction("Attack", throwIfNotFound: true);
+            _reload = _map.FindAction("Reload", throwIfNotFound: true);
         }
 
         private void OnEnable() => _map.Enable();

@@ -1,0 +1,180 @@
+using System;
+using TestGame.Core;
+using UnityEngine;
+
+namespace TestGame.Gameplay
+{
+    /// <summary>
+    /// A hitscan firearm held by the player: one shot per click, a magazine, reloading with R and spare ammo
+    /// from picked-up ammo boxes. Damages anything with <see cref="IDamageable"/>.
+    /// Reports to the HUD through <see cref="GameEvents.AmmoChanged"/>.
+    /// </summary>
+    public sealed class Gun : MonoBehaviour
+    {
+        [SerializeField] private WeaponConfig _config;
+        [SerializeField] private PlayerInputReader _input;
+        [Tooltip("Shots go from this transform's position along its forward axis. Usually the player camera.")]
+        [SerializeField] private Transform _aim;
+        [Tooltip("Where ammo boxes are counted until the slot inventory exists. Optional.")]
+        [SerializeField] private CollectedItems _items;
+
+        private int _inMagazine;
+        private int _looseReserve;
+        private float _nextShotTime;
+        private float _reloadEndTime;
+        private bool _cursorWasLocked;
+
+        /// <summary>Raised after a shot. The bool says whether it hit something that takes damage.</summary>
+        public event Action<Gun, bool> Fired;
+
+        /// <summary>Raised when the trigger is pulled on an empty magazine.</summary>
+        public event Action<Gun> DryFired;
+
+        public event Action<Gun> ReloadStarted;
+        public event Action<Gun> ReloadFinished;
+
+        public WeaponConfig Config => _config;
+        public int InMagazine => _inMagazine;
+        public int Reserve => _looseReserve + Boxes * _config.RoundsPerBox;
+        public bool IsReloading { get; private set; }
+
+        /// <summary>0 at the start of a reload, 1 at the end.</summary>
+        public float ReloadProgress =>
+            IsReloading && _config.ReloadTime > 0f
+                ? 1f - Mathf.Clamp01((_reloadEndTime - Time.time) / _config.ReloadTime)
+                : 0f;
+
+        private int Boxes => _items != null ? _items.CountOf(_config.AmmoItemId) : 0;
+
+        private void Awake()
+        {
+            _inMagazine = _config.StartInMagazine;
+            _looseReserve = _config.StartReserve;
+        }
+
+        private void OnEnable()
+        {
+            if (_items != null)
+                _items.Changed += OnItemsChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (_items != null)
+                _items.Changed -= OnItemsChanged;
+
+            IsReloading = false;
+        }
+
+        // Start, not Awake: HUD listeners subscribe in their OnEnable.
+        private void Start() => Report();
+
+        private void Update()
+        {
+            if (IsReloading && Time.time >= _reloadEndTime)
+                FinishReload();
+
+            if (_input != null)
+            {
+                if (_input.WasReloadPressed)
+                    StartReload();
+
+                // The click that locks the cursor again must not fire.
+                if (_input.WasAttackPressed && _cursorWasLocked)
+                    TryFire();
+            }
+        }
+
+        private void LateUpdate() => _cursorWasLocked = Cursor.lockState == CursorLockMode.Locked;
+
+        /// <summary>Fires one shot if the gun is ready. Returns true when a round was fired.</summary>
+        public bool TryFire()
+        {
+            if (IsReloading || Time.time < _nextShotTime)
+                return false;
+
+            if (_inMagazine <= 0)
+            {
+                _nextShotTime = Time.time + _config.FireInterval;
+                DryFired?.Invoke(this);
+                if (_config.AutoReloadWhenEmpty)
+                    StartReload();
+                return false;
+            }
+
+            _inMagazine--;
+            _nextShotTime = Time.time + _config.FireInterval;
+            bool hitTarget = Shoot();
+            Fired?.Invoke(this, hitTarget);
+            Report();
+            return true;
+        }
+
+        /// <summary>Starts a reload when the magazine is not full and spare ammo exists.</summary>
+        public bool StartReload()
+        {
+            if (IsReloading || _inMagazine >= _config.MagazineSize || Reserve <= 0)
+                return false;
+
+            IsReloading = true;
+            _reloadEndTime = Time.time + _config.ReloadTime;
+            ReloadStarted?.Invoke(this);
+            return true;
+        }
+
+        /// <summary>Adds loose spare rounds, for example from the inventory.</summary>
+        public void AddRounds(int rounds)
+        {
+            if (rounds <= 0)
+                return;
+
+            _looseReserve += rounds;
+            Report();
+        }
+
+        private void FinishReload()
+        {
+            IsReloading = false;
+            int needed = _config.MagazineSize - _inMagazine;
+
+            // Open new boxes only when the loose rounds are not enough.
+            while (_looseReserve < needed && _items != null && _items.TryRemove(_config.AmmoItemId))
+                _looseReserve += _config.RoundsPerBox;
+
+            int loaded = Mathf.Min(needed, _looseReserve);
+            _looseReserve -= loaded;
+            _inMagazine += loaded;
+            ReloadFinished?.Invoke(this);
+            Report();
+        }
+
+        private bool Shoot()
+        {
+            Vector3 direction = _aim.forward;
+            if (_config.SpreadAngle > 0f)
+            {
+                Vector2 offset = UnityEngine.Random.insideUnitCircle * Mathf.Tan(_config.SpreadAngle * Mathf.Deg2Rad);
+                direction = (direction + _aim.right * offset.x + _aim.up * offset.y).normalized;
+            }
+
+            if (!Physics.Raycast(_aim.position, direction, out RaycastHit hit, _config.Range, _config.HitLayers,
+                    QueryTriggerInteraction.Ignore))
+                return false;
+
+            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
+            if (target == null || !target.IsAlive)
+                return false;
+
+            target.TakeDamage(new DamageInfo(_config.Damage, gameObject));
+            return true;
+        }
+
+        private void OnItemsChanged(string itemId)
+        {
+            if (itemId == _config.AmmoItemId)
+                Report();
+        }
+
+        private void Report() => GameEvents.RaiseAmmoChanged(new AmmoChangedEvent(_inMagazine, Reserve));
+    }
+}
