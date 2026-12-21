@@ -12,5 +12,15 @@ namespace TestGame.Gameplay
             !string.IsNullOrEmpty(itemId) && _counts.TryGetValue(itemId, out int count) ? count : 0;
 
         public void Add(string itemId) => _counts[itemId] = CountOf(itemId) + 1;
+
+        /// <summary>Takes one item away. Returns false when there is none.</summary>
+        public bool TryRemove(string itemId)
+        {
+            int count = CountOf(itemId);
+            if (count == 0) return false;
+
+            _counts[itemId] = count - 1;
+            return true;
+        }
     }
 }

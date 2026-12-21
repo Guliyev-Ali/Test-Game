@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cc0aea74d7792647b7ffc79242ec9f4, type: 3}
+  m_Name: PlayerFlashlightConfig
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.FlashlightConfig
+  _maxCharge: 100
+  _startCharge: 100
+  _drainPerSecond: 0.5
+  _batteryCharge: 100
+  _batteryItemId: battery
+  _startOn: 1
+  _intensity: 6
+  _range: 25
+  _spotAngle: 60
+  _innerSpotAngle: 32
+  _color: {r: 1, g: 0.95, b: 0.85, a: 1}
+  _lowChargeShare: 0.2
+  _lowMinBrightness: 0.35
+  _flickerSpeed: 9
