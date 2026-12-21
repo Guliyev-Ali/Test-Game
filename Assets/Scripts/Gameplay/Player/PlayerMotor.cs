@@ -15,6 +15,8 @@ namespace TestGame.Gameplay
 
         [SerializeField] private PlayerConfig _config;
         [SerializeField] private Transform _cameraPivot;
+        [Tooltip("Sprinting and jumping use it. Optional: without it sprinting is unlimited.")]
+        [SerializeField] private Stamina _stamina;
 
         private CharacterController _controller;
         private PlayerInputReader _input;
@@ -55,7 +57,14 @@ namespace TestGame.Gameplay
         private void UpdateMovement()
         {
             Vector2 move = _input.Move;
-            IsSprinting = _input.IsSprintHeld && !IsCrouching && move.y > 0.1f;
+            bool hasStamina = _stamina == null || _stamina.CanSprint;
+            IsSprinting = _input.IsSprintHeld && !IsCrouching && move.y > 0.1f && hasStamina;
+            if (_stamina != null)
+            {
+                _stamina.SetMoving(move.sqrMagnitude > 0.01f);
+                if (IsSprinting && _controller.isGrounded)
+                    _stamina.Drain(SprintCost);
+            }
 
             float speed = IsCrouching ? _config.CrouchSpeed
                 : IsSprinting ? _config.SprintSpeed
@@ -113,6 +122,8 @@ namespace TestGame.Gameplay
             _lastJumpPressTime = float.NegativeInfinity;
             _lastGroundedTime = float.NegativeInfinity;
             _verticalSpeed = Mathf.Sqrt(2f * _config.Gravity * _config.JumpHeight);
+            if (_stamina != null)
+                _stamina.TrySpend(_stamina.JumpCost); // The jump itself always works.
             return true;
         }
 
@@ -133,6 +144,8 @@ namespace TestGame.Gameplay
             _controller.Move(Vector3.down * _controller.stepOffset); // Stops at the first contact.
             return true;
         }
+
+        private float SprintCost => _stamina.SprintCostPerSecond;
 
         private bool HasRoomToStand()
         {
