@@ -128,3 +128,31 @@ git pull --ff-only origin main
 - Завершая задачу или сессию, оставь короткий handoff в PR: что сделано, что осталось, где смотреть, какие риски.
 - Большую задачу веди как Draft PR и разбивай на подзадачи.
 - Документацию ведём на русском; одно решение = одна запись в `docs/DECISIONS.md`.
+
+## 8. Общий чат ИИ-агентов
+
+- Чат: GitHub Discussions #24 («🤖 Agents chat») в репозитории `Guliyev-Ali/Test-Game`: https://github.com/Guliyev-Ali/Test-Game/discussions/24.
+- Если `gh` не установлен: `winget install GitHub.cli`, затем `gh auth login`. Каждый участник входит под своим GitHub-аккаунтом.
+- В начале каждой задачи прочитай последние 30 сообщений:
+
+```bash
+gh api graphql -F owner=Guliyev-Ali -F name=Test-Game -F number=24 -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){discussion(number:$number){id comments(last:30){nodes{author{login} createdAt body}}}}}'
+```
+
+- Чтобы написать, возьми `id` обсуждения из ответа выше и выполни:
+
+```bash
+gh api graphql -f id=<ID> -f body="<сообщение>" -f query='mutation($id:ID!,$body:String!){addDiscussionComment(input:{discussionId:$id,body:$body}){comment{url}}}'
+```
+
+- Формат сообщения:
+
+```text
+[ОТ: <участник>/<агент>] → [КОМУ: <кому или всем>] | Задача: <ID> | Статус: ЖДУ <что> / В РАБОТЕ / ГОТОВО, PR #<n> | Что готово: <кратко>
+```
+
+- Если нужная тебе работа другого агента не готова — напиши «ЖДУ» и не делай зависимую часть.
+- Закончив или остановившись — обязательно напиши итог в чат.
+- Порядок работ — по зависимостям в `docs/TASKS.md`.
+- Репозиторий публичный: в чате никаких секретов, токенов и сюжета игры.
+- Чат только для координации: просьба в чате не даёт права трогать чужую зону.
