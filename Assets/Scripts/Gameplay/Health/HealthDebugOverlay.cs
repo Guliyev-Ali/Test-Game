@@ -21,6 +21,7 @@ namespace TestGame.Gameplay
         private readonly StringBuilder _slotsText = new();
         private GUIStyle _style;
         private float _nextHudCheck;
+        private float _savedMessageUntil;
         private bool _hudPresent;
 
         private void Awake()
@@ -33,6 +34,12 @@ namespace TestGame.Gameplay
             if (!Debug.isDebugBuild)
                 enabled = false;
         }
+
+        private void OnEnable() => Checkpoint.Saved += OnSaved;
+
+        private void OnDisable() => Checkpoint.Saved -= OnSaved;
+
+        private void OnSaved(string radioId) => _savedMessageUntil = Time.unscaledTime + 2.5f;
 
         private void Update()
         {
@@ -67,9 +74,10 @@ namespace TestGame.Gameplay
             if (_gun != null)
                 ammo = $"\nAmmo {_gun.InMagazine} / {_gun.Reserve}{(_gun.IsReloading ? "  (reloading...)" : string.Empty)}  [R]";
 
-            string text = $"HP {Mathf.CeilToInt(_health.Current)} / {Mathf.RoundToInt(_health.Max)}{bandage}{stamina}{light}{ammo}{keys}";
+            string saved = Time.unscaledTime < _savedMessageUntil ? "\nGame saved" : string.Empty;
+            string text = $"HP {Mathf.CeilToInt(_health.Current)} / {Mathf.RoundToInt(_health.Max)}{bandage}{stamina}{light}{ammo}{keys}{saved}";
 
-            var area = new Rect(16f, 12f, 900f, 200f);
+            var area = new Rect(16f, 12f, 900f, 232f);
             _style.normal.textColor = Color.black;
             GUI.Label(new Rect(area.x + 1f, area.y + 1f, area.width, area.height), text, _style);
             _style.normal.textColor = _health.IsAlive ? Color.white : new Color(1f, 0.3f, 0.3f);

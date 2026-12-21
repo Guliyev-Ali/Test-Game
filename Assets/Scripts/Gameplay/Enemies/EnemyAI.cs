@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TestGame.Core;
 using UnityEngine;
 using UnityEngine.AI;
@@ -26,6 +27,8 @@ namespace TestGame.Gameplay
         [Tooltip("Layers that block the enemy's sight.")]
         [SerializeField] private LayerMask _sightBlockers = Physics.DefaultRaycastLayers;
 
+        private static readonly List<EnemyAI> ActiveEnemies = new();
+
         private NavMeshAgent _agent;
         private Health _health;
         private IDamageable _targetHealth;
@@ -50,6 +53,12 @@ namespace TestGame.Gameplay
         /// <summary>Raised once when the enemy dies.</summary>
         public event Action<EnemyAI> Died;
 
+        /// <summary>Enemies that are enabled in the loaded levels.</summary>
+        public static IReadOnlyList<EnemyAI> Active => ActiveEnemies;
+
+        /// <summary>True while the enemy is after its target (chasing or striking).</summary>
+        public bool IsHunting => State == EnemyState.Chase || State == EnemyState.Attack;
+
         public EnemyState State { get; private set; }
         public bool CanSeeTarget { get; private set; }
         public EnemyConfig Config => _config;
@@ -73,12 +82,14 @@ namespace TestGame.Gameplay
         {
             _health.Damaged += OnDamaged;
             _health.Died += OnDied;
+            ActiveEnemies.Add(this);
         }
 
         private void OnDisable()
         {
             _health.Damaged -= OnDamaged;
             _health.Died -= OnDied;
+            ActiveEnemies.Remove(this);
         }
 
         private void Start()
