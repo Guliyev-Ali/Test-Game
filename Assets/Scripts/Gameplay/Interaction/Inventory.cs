@@ -41,7 +41,8 @@ namespace TestGame.Gameplay
         [Tooltip("Items the player starts with, for example the pistol.")]
         [SerializeField] private StartItem[] _startItems = Array.Empty<StartItem>();
 
-        private readonly Slot[] _slots = new Slot[SlotCount];
+        // Ready before any Awake: other components on the player may ask for counts in their OnEnable.
+        private readonly Slot[] _slots = CreateSlots();
         private readonly List<IInventoryItemUser> _users = new();
         private int _selected = -1;
 
@@ -53,11 +54,17 @@ namespace TestGame.Gameplay
 
         public int SelectedIndex => _selected;
 
+        private static Slot[] CreateSlots()
+        {
+            var slots = new Slot[SlotCount];
+            for (int i = 0; i < SlotCount; i++)
+                slots[i] = new Slot();
+
+            return slots;
+        }
+
         private void Awake()
         {
-            for (int i = 0; i < SlotCount; i++)
-                _slots[i] = new Slot();
-
             GetComponents(_users);
             foreach (StartItem item in _startItems)
             {
