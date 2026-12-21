@@ -7,8 +7,8 @@ namespace TestGame.Gameplay
 {
     /// <summary>
     /// One scripted scare. Fires when the player enters the trigger zone, or when another object calls
-    /// <see cref="Fire"/> (a door, a pickup, a UnityEvent). Then it flickers lights, invokes configured reactions and
-    /// shows, hides or pushes objects. Placement and content in levels are done by zone B.
+    /// <see cref="Fire"/> (a door, a pickup, a UnityEvent). Then it plays a sound, flickers lights, invokes configured
+    /// reactions and shows, hides or pushes objects. Placement and content in levels are done by zone B.
     /// </summary>
     public sealed class ScareTrigger : MonoBehaviour
     {
@@ -33,6 +33,12 @@ namespace TestGame.Gameplay
         [SerializeField] private Vector2 _flickerInterval = new Vector2(0.22f, 0.38f);
         [SerializeField] private ScareLightEndState _lightsAfter = ScareLightEndState.Restore;
 
+        [Header("Sound")]
+        [Tooltip("Optional source, for 3D settings or a mixer group. Without it the clip plays at this object's position.")]
+        [SerializeField] private AudioSource _audioSource;
+        [SerializeField] private AudioClip _clip;
+        [SerializeField, Range(0f, 1f)] private float _volume = 1f;
+
         [Header("Objects")]
         [SerializeField] private GameObject[] _showObjects = Array.Empty<GameObject>();
         [SerializeField] private GameObject[] _hideObjects = Array.Empty<GameObject>();
@@ -43,7 +49,7 @@ namespace TestGame.Gameplay
         [SerializeField] private Vector3 _localPushImpulse = new Vector3(0f, 1f, 3f);
 
         [Header("Hooks")]
-        [Tooltip("Connect sound playback or other reactions here in the Inspector.")]
+        [Tooltip("Extra reactions set up in the Inspector (for example, a door slams).")]
         [SerializeField] private UnityEvent _onFired = new UnityEvent();
 
         private bool[] _lightStatesBefore = Array.Empty<bool>();
@@ -105,6 +111,7 @@ namespace TestGame.Gameplay
             if (_delay > 0f)
                 yield return new WaitForSeconds(_delay);
 
+            PlaySound();
             Fired?.Invoke(this);
             if (revision != _revision) yield break;
             _onFired.Invoke();
@@ -210,6 +217,17 @@ namespace TestGame.Gameplay
 
             ApplyLightEndState();
             HideTemporaryObjects();
+        }
+
+        private void PlaySound()
+        {
+            if (_clip == null)
+                return;
+
+            if (_audioSource != null)
+                _audioSource.PlayOneShot(_clip, _volume);
+            else
+                AudioSource.PlayClipAtPoint(_clip, transform.position, _volume);
         }
 
         private void PushBodies()
