@@ -250,3 +250,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.ItemPickup
   _itemId: battery
   _displayName: battery
+  _kind: 3
+  _count: 1
+  _maxStack: 3

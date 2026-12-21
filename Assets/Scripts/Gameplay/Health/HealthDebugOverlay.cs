@@ -1,24 +1,24 @@
+using System.Text;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace TestGame.Gameplay
 {
     /// <summary>
-    /// Temporary developer aid until the HUD (zone B) exists: small health, stamina, flashlight and ammo text in the corner,
-    /// and keys 1 / 2 use painkillers / a bandage. Editor and development builds only. Hides itself as soon as a
-    /// canvas whose name contains "HUD" is active in the scene.
+    /// Temporary developer aid until the HUD (zone B) exists: small health, stamina, flashlight, ammo and inventory
+    /// text in the corner. Editor and development builds only. Hides itself as soon as a canvas whose name contains
+    /// "HUD" is active in the scene.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public sealed class HealthDebugOverlay : MonoBehaviour
     {
         private const float HudCheckInterval = 1f;
 
-        [SerializeField] private bool _medicineKeys = true;
-
         private Health _health;
         private Flashlight _flashlight;
         private Gun _gun;
         private Stamina _stamina;
+        private Inventory _inventory;
+        private readonly StringBuilder _slotsText = new();
         private GUIStyle _style;
         private float _nextHudCheck;
         private bool _hudPresent;
@@ -29,6 +29,7 @@ namespace TestGame.Gameplay
             _flashlight = GetComponent<Flashlight>();
             _gun = GetComponent<Gun>();
             _stamina = GetComponent<Stamina>();
+            _inventory = GetComponent<Inventory>();
             if (!Debug.isDebugBuild)
                 enabled = false;
         }
@@ -40,14 +41,6 @@ namespace TestGame.Gameplay
                 _nextHudCheck = Time.unscaledTime + HudCheckInterval;
                 _hudPresent = IsHudPresent();
             }
-
-            if (_hudPresent || !_medicineKeys || Keyboard.current == null)
-                return;
-
-            if (Keyboard.current.digit1Key.wasPressedThisFrame)
-                _health.UseMedicine(MedicineType.Painkillers);
-            if (Keyboard.current.digit2Key.wasPressedThisFrame)
-                _health.UseMedicine(MedicineType.Bandage);
         }
 
         private void OnGUI()
@@ -57,7 +50,7 @@ namespace TestGame.Gameplay
 
             _style ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
             string bandage = _health.IsBandaging ? "  (bandage...)" : string.Empty;
-            string keys = _medicineKeys ? "\n[1] painkillers  [2] bandage" : string.Empty;
+            string keys = _inventory != null ? "\n" + DescribeInventory() : string.Empty;
             string light = string.Empty;
             if (_flashlight != null)
             {
@@ -76,11 +69,25 @@ namespace TestGame.Gameplay
 
             string text = $"HP {Mathf.CeilToInt(_health.Current)} / {Mathf.RoundToInt(_health.Max)}{bandage}{stamina}{light}{ammo}{keys}";
 
-            var area = new Rect(16f, 12f, 480f, 168f);
+            var area = new Rect(16f, 12f, 900f, 200f);
             _style.normal.textColor = Color.black;
             GUI.Label(new Rect(area.x + 1f, area.y + 1f, area.width, area.height), text, _style);
             _style.normal.textColor = _health.IsAlive ? Color.white : new Color(1f, 0.3f, 0.3f);
             GUI.Label(area, text, _style);
+        }
+
+        private string DescribeInventory()
+        {
+            _slotsText.Clear();
+            for (int i = 0; i < Inventory.SlotCount; i++)
+            {
+                var slot = _inventory.GetSlot(i);
+                string mark = i == _inventory.SelectedIndex ? ">" : string.Empty;
+                string item = slot.IsEmpty ? "-" : slot.Count > 1 ? $"{slot.DisplayName} x{slot.Count}" : slot.DisplayName;
+                _slotsText.Append(mark).Append('[').Append(i + 1).Append("] ").Append(item).Append("  ");
+            }
+
+            return _slotsText.ToString();
         }
 
         // Name convention agreed with zone B; no reference to UI code is needed.

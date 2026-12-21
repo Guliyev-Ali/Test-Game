@@ -251,6 +251,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.ItemPickup
   _itemId: supply_case
   _displayName: supply case
+  _kind: 4
+  _count: 1
+  _maxStack: 1
 --- !u!1 &6546250338869336228
 GameObject:
   m_ObjectHideFlags: 0
