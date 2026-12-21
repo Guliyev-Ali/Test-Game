@@ -10,11 +10,15 @@ namespace TestGame.Gameplay
     public sealed class WeaponConfig : ScriptableObject
     {
         [SerializeField] private string _displayName = "P9 Pistol";
+        [Tooltip("Inventory item of this weapon. The player can draw it only while the item is in the inventory.")]
+        [SerializeField] private string _itemId = "p9_pistol";
 
         [Header("Shot")]
         [SerializeField, Min(0f)] private float _damage = 35f;
         [Tooltip("Minimum seconds between shots. One shot per click.")]
         [SerializeField, Min(0.01f)] private float _fireInterval = 0.22f;
+        [Tooltip("Keep firing while the button is held.")]
+        [SerializeField] private bool _automatic;
         [SerializeField, Min(0.1f)] private float _range = 60f;
         [Tooltip("Random spread of a shot in degrees.")]
         [SerializeField, Min(0f)] private float _spreadAngle = 0.6f;
@@ -43,6 +47,8 @@ namespace TestGame.Gameplay
         [SerializeField, Min(0f)] private float _muzzleFlashTime = 0.05f;
 
         public string DisplayName => _displayName;
+        public string ItemId => _itemId;
+        public bool Automatic => _automatic;
         public float Damage => _damage;
         public float FireInterval => _fireInterval;
         public float Range => _range;

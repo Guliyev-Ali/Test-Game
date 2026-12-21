@@ -58,6 +58,13 @@ namespace TestGame.Gameplay
                 _muzzleLight.enabled = Time.time < _flashEndTime;
         }
 
+        /// <summary>Shows or hides the model, when the weapon is drawn or put away.</summary>
+        public void SetVisible(bool visible)
+        {
+            _model.gameObject.SetActive(visible);
+            enabled = visible;
+        }
+
         private void OnFired(Gun gun, bool hit)
         {
             _recoil = 1f;

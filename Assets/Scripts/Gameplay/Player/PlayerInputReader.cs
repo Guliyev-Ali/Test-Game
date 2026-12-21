@@ -35,6 +35,7 @@ namespace TestGame.Gameplay
         public bool WasInteractPressed => _interact.WasPressedThisFrame();
         public bool WasFlashlightPressed => _flashlight.WasPressedThisFrame();
         public bool WasAttackPressed => _attack.WasPressedThisFrame();
+        public bool IsAttackHeld => _attack.IsPressed();
         public bool WasReloadPressed => _reload.WasPressedThisFrame();
 
         /// <summary>
