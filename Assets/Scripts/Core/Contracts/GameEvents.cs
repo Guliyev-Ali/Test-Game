@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace TestGame.Core
@@ -6,6 +7,7 @@ namespace TestGame.Core
     /// <summary>
     /// UI-facing event hub. Gameplay raises events; UI subscribes in OnEnable and unsubscribes in OnDisable.
     /// </summary>
+    [NoAutoStaticsCleanup] // Reset() clears subscribers manually when domain reload is disabled.
     public static class GameEvents
     {
         public static event Action<HealthChangedEvent> HealthChanged;
