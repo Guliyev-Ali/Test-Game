@@ -3,12 +3,22 @@ using UnityEngine;
 
 namespace TestGame.Gameplay
 {
-    public sealed class ItemPickup : MonoBehaviour, IInteractable
+    /// <summary>An item lying in the level. E puts it into the player's inventory if there is room.</summary>
+    public sealed class ItemPickup : MonoBehaviour, IInteractable, IInteractorPrompt
     {
+        private const string FullPrompt = "Inventory is full";
+
         [SerializeField] private string _itemId;
         [SerializeField] private string _displayName;
+        [SerializeField] private InventoryItemKind _kind = InventoryItemKind.Other;
+        [Tooltip("How many items this pickup gives.")]
+        [SerializeField, Min(1)] private int _count = 1;
+        [Tooltip("How many of this item fit in one inventory slot.")]
+        [SerializeField, Min(1)] private int _maxStack = 1;
 
         public string InteractionPrompt { get; private set; }
+
+        public string ItemId => _itemId;
 
         private Renderer[] _renderers;
         private MaterialPropertyBlock _highlight;
@@ -29,16 +39,22 @@ namespace TestGame.Gameplay
             }
         }
 
+        string IInteractorPrompt.GetPromptFor(GameObject interactor) =>
+            interactor != null && interactor.TryGetComponent(out Inventory inventory)
+            && !inventory.HasRoomFor(_itemId, _maxStack, _count)
+                ? FullPrompt
+                : InteractionPrompt;
+
         public bool CanInteract(GameObject interactor) =>
             isActiveAndEnabled && !string.IsNullOrWhiteSpace(_itemId)
-            && interactor.TryGetComponent<CollectedItems>(out _);
+            && interactor.TryGetComponent<Inventory>(out _);
 
         public void Interact(GameObject interactor)
         {
             if (!CanInteract(interactor)) return;
 
-            interactor.GetComponent<CollectedItems>().Add(_itemId);
-            gameObject.SetActive(false);
+            if (interactor.GetComponent<Inventory>().TryAdd(_itemId, _displayName, _kind, _maxStack, _count))
+                gameObject.SetActive(false);
         }
     }
 }

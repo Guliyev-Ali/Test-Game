@@ -253,6 +253,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.ItemPickup
   _itemId: door_key
   _displayName: door key
+  _kind: 0
+  _count: 1
+  _maxStack: 1
 --- !u!1 &6954709453571054942
 GameObject:
   m_ObjectHideFlags: 0

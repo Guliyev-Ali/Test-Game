@@ -160,6 +160,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.ItemPickup
   _itemId: ammo_9mm
   _displayName: 9mm ammo
+  _kind: 1
+  _count: 1
+  _maxStack: 5
 --- !u!1 &6513461191483867108
 GameObject:
   m_ObjectHideFlags: 0

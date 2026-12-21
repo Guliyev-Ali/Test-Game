@@ -12,6 +12,8 @@ namespace TestGame.Gameplay
         [SerializeField] private BoxCollider _panel;
         [Tooltip("Leave empty for an unlocked door.")]
         [SerializeField] private string _requiredKeyId;
+        [Tooltip("Take the key out of the inventory when the door is unlocked.")]
+        [SerializeField] private bool _consumeKey = true;
         [SerializeField, Min(1f)] private float _degreesPerSecond = 150f;
 
         private Quaternion _closed;
@@ -40,12 +42,15 @@ namespace TestGame.Gameplay
             isActiveAndEnabled && !_moving && (!_locked || HasKey(interactor));
 
         private bool HasKey(GameObject interactor) =>
-            interactor != null && interactor.TryGetComponent(out CollectedItems items)
+            interactor != null && interactor.TryGetComponent(out Inventory items)
             && items.CountOf(_requiredKeyId) > 0;
 
         public void Interact(GameObject interactor)
         {
             if (!CanInteract(interactor)) return;
+
+            if (_locked && _consumeKey)
+                interactor.GetComponent<Inventory>().TryRemove(_requiredKeyId);
 
             _locked = false;
             _open = !_open;

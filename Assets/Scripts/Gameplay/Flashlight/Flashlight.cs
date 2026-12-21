@@ -14,8 +14,8 @@ namespace TestGame.Gameplay
         [SerializeField] private PlayerInputReader _input;
         [Tooltip("Spot light that moves with the camera.")]
         [SerializeField] private Light _light;
-        [Tooltip("Where spare batteries are counted until the slot inventory exists. Optional.")]
-        [SerializeField] private CollectedItems _items;
+        [Tooltip("Where spare batteries are kept. Optional.")]
+        [SerializeField] private Inventory _items;
 
         private float _charge;
         private int _reportedPercent = -1;
@@ -25,6 +25,7 @@ namespace TestGame.Gameplay
         public float Charge => _charge;
         public float MaxCharge => _config.MaxCharge;
         public int SpareBatteries => _items != null ? _items.CountOf(_config.BatteryItemId) : 0;
+        public string BatteryItemId => _config.BatteryItemId;
 
         private void Awake()
         {
@@ -81,7 +82,21 @@ namespace TestGame.Gameplay
             return true;
         }
 
-        /// <summary>Uses one spare battery from the collected items, if there is one and it is not wasted.</summary>
+        /// <summary>
+        /// Puts a fresh battery in without touching the inventory (the inventory takes the item away itself).
+        /// Returns false when the battery is already full.
+        /// </summary>
+        public bool InsertBattery()
+        {
+            if (!AddCharge(_config.BatteryCharge))
+                return false;
+
+            if (!IsOn)
+                SetOn(true);
+            return true;
+        }
+
+        /// <summary>Uses one spare battery from the inventory, if there is one and it is not wasted.</summary>
         public bool UseSpareBattery()
         {
             if (_items == null || _charge >= _config.MaxCharge || !_items.TryRemove(_config.BatteryItemId))

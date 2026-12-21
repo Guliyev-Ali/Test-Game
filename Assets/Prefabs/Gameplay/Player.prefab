@@ -267,6 +267,7 @@ GameObject:
   - component: {fileID: 8433253924769196781}
   - component: {fileID: 3409618953013413151}
   - component: {fileID: 3841886459569235262}
+  - component: {fileID: 1743238329281893731}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -369,6 +370,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dac5156d47bcc3444965389471c4be18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.CollectedItems
+  _input: {fileID: 1210522772144670286}
+  _startItems: []
 --- !u!114 &7852821444310650944
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454,7 +457,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6032215c69b9ef4d89f409fed35b933, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.HealthDebugOverlay
-  _medicineKeys: 1
 --- !u!114 &8433253924769196781
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -500,6 +502,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.Stamina
   _config: {fileID: 11400000, guid: ef19e1f65bb2eec439e1824a39e130ba, type: 2}
+--- !u!114 &1743238329281893731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4262393136811033508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 025d4f95bbc05bb4293c098632f59cc1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.PlayerItemUse
+  _health: {fileID: 1740346564759275720}
+  _flashlight: {fileID: 8433253924769196781}
+  _painkillersId: painkillers
+  _bandageId: bandage
 --- !u!1 &4947480244970516103
 GameObject:
   m_ObjectHideFlags: 0
