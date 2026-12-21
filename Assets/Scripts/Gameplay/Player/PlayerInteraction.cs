@@ -80,14 +80,21 @@ namespace TestGame.Gameplay
         private bool FirstVisibleHit(Ray ray, out RaycastHit nearest)
         {
             nearest = default;
-            int count = Physics.RaycastNonAlloc(ray, _sightHits, _reach,
+            RaycastHit[] hits = _sightHits;
+            int count = Physics.RaycastNonAlloc(ray, hits, _reach,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            if (count == _sightHits.Length) return false;
+            // A full buffer may have dropped the nearest hit (results are unordered).
+            // Rare in practice, so the allocating query is acceptable here.
+            if (count == hits.Length)
+            {
+                hits = Physics.RaycastAll(ray, _reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                count = hits.Length;
+            }
 
             float distance = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
-                RaycastHit hit = _sightHits[i];
+                RaycastHit hit = hits[i];
                 if (hit.distance >= distance || hit.collider.transform.IsChildOf(transform)) continue;
 
                 nearest = hit;
@@ -107,7 +114,8 @@ namespace TestGame.Gameplay
                 if (_highlighted != null) _highlighted.SetHighlighted(true);
             }
 
-            string text = target?.InteractionPrompt ?? string.Empty;
+            string text = target is IInteractorPrompt contextual ? contextual.GetPromptFor(gameObject)
+                : target?.InteractionPrompt ?? string.Empty;
             if (text == _prompt) return;
 
             _prompt = text;
