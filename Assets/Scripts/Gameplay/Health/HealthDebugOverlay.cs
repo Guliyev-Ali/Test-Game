@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace TestGame.Gameplay
 {
     /// <summary>
-    /// Temporary developer aid until the HUD (zone B) exists: small health, flashlight and ammo text in the corner,
+    /// Temporary developer aid until the HUD (zone B) exists: small health, stamina, flashlight and ammo text in the corner,
     /// and keys 1 / 2 use painkillers / a bandage. Editor and development builds only. Hides itself as soon as a
     /// canvas whose name contains "HUD" is active in the scene.
     /// </summary>
@@ -18,6 +18,7 @@ namespace TestGame.Gameplay
         private Health _health;
         private Flashlight _flashlight;
         private Gun _gun;
+        private Stamina _stamina;
         private GUIStyle _style;
         private float _nextHudCheck;
         private bool _hudPresent;
@@ -27,6 +28,7 @@ namespace TestGame.Gameplay
             _health = GetComponent<Health>();
             _flashlight = GetComponent<Flashlight>();
             _gun = GetComponent<Gun>();
+            _stamina = GetComponent<Stamina>();
             if (!Debug.isDebugBuild)
                 enabled = false;
         }
@@ -64,13 +66,17 @@ namespace TestGame.Gameplay
                 light = $"\nLight {(_flashlight.IsOn ? "on" : "off")} {percent}%{spares}  [F]";
             }
 
+            string stamina = string.Empty;
+            if (_stamina != null)
+                stamina = $"\nStamina {Mathf.CeilToInt(_stamina.Current)}{(_stamina.IsExhausted ? "  (out of breath)" : string.Empty)}  [Shift]";
+
             string ammo = string.Empty;
             if (_gun != null)
                 ammo = $"\nAmmo {_gun.InMagazine} / {_gun.Reserve}{(_gun.IsReloading ? "  (reloading...)" : string.Empty)}  [R]";
 
-            string text = $"HP {Mathf.CeilToInt(_health.Current)} / {Mathf.RoundToInt(_health.Max)}{bandage}{light}{ammo}{keys}";
+            string text = $"HP {Mathf.CeilToInt(_health.Current)} / {Mathf.RoundToInt(_health.Max)}{bandage}{stamina}{light}{ammo}{keys}";
 
-            var area = new Rect(16f, 12f, 480f, 136f);
+            var area = new Rect(16f, 12f, 480f, 168f);
             _style.normal.textColor = Color.black;
             GUI.Label(new Rect(area.x + 1f, area.y + 1f, area.width, area.height), text, _style);
             _style.normal.textColor = _health.IsAlive ? Color.white : new Color(1f, 0.3f, 0.3f);
