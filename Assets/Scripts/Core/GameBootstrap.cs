@@ -4,6 +4,10 @@ using System.IO;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEditor.SceneManagement;
+#endif
 
 namespace TestGame.Core
 {
@@ -22,6 +26,7 @@ namespace TestGame.Core
 
         private static GameBootstrap _instance;
         private bool _isDuplicate;
+        private string _currentLevelPath = string.Empty;
 
         /// <summary>
         /// The active bootstrap. In Play Mode it is created on demand in scenes that do not contain one;
@@ -102,8 +107,10 @@ namespace TestGame.Core
         }
 
         /// <summary>
-        /// Loads a scene from Build Settings in single mode. The bootstrap survives the load.
-        /// Returns false when another load is running, the name is empty or the scene is not in Build Settings.
+        /// Loads a scene in single mode. Build Settings scenes are accepted by name or path; in Editor Play Mode
+        /// a scene asset path outside Build Settings (for example a Dev scene) is accepted too.
+        /// The bootstrap survives the load. Returns false when another load is running, the name is empty or
+        /// the scene is unavailable.
         /// </summary>
         public bool LoadLevel(string sceneName)
         {
@@ -119,20 +126,37 @@ namespace TestGame.Core
                 return false;
             }
 
-            sceneName = sceneName.Trim();
-            if (!CanLoadScene(sceneName))
+            string scenePath = sceneName.Trim();
+            bool loadFromEditorAsset = false;
+            if (!IsSceneInBuildSettings(scenePath))
             {
-                Debug.LogWarning($"{nameof(GameBootstrap)}: scene '{sceneName}' is not in Build Settings; load ignored.", this);
-                return false;
+#if UNITY_EDITOR
+                if (IsEditorSceneAsset(scenePath))
+                {
+                    loadFromEditorAsset = true;
+                }
+                else
+#endif
+                {
+                    Debug.LogWarning($"{nameof(GameBootstrap)}: scene '{scenePath}' is not in Build Settings; load ignored.", this);
+                    return false;
+                }
             }
 
+            string levelName = Path.GetFileNameWithoutExtension(scenePath);
+            if (string.IsNullOrEmpty(levelName))
+                levelName = scenePath;
+
             IsLoading = true;
-            RaiseSafely(LevelLoadStarted, sceneName);
-            StartCoroutine(LoadLevelRoutine(sceneName));
+            RaiseSafely(LevelLoadStarted, levelName);
+            StartCoroutine(LoadLevelRoutine(levelName, scenePath, loadFromEditorAsset));
             return true;
         }
 
-        /// <summary>Reloads the current level (for example, after the player dies).</summary>
+        /// <summary>
+        /// Reloads the current level (for example, after the player dies). In Editor Play Mode this also works
+        /// for a Dev scene outside Build Settings.
+        /// </summary>
         public bool RestartLevel()
         {
             if (IsLoading)
@@ -147,15 +171,23 @@ namespace TestGame.Core
                 return false;
             }
 
+#if UNITY_EDITOR
+            if (!IsSceneInBuildSettings(CurrentLevelScene)
+                && !string.IsNullOrEmpty(_currentLevelPath)
+                && IsEditorSceneAsset(_currentLevelPath))
+            {
+                return LoadLevel(_currentLevelPath);
+            }
+#endif
             return LoadLevel(CurrentLevelScene);
         }
 
-        private IEnumerator LoadLevelRoutine(string sceneName)
+        private IEnumerator LoadLevelRoutine(string requestedName, string scenePath, bool loadFromEditorAsset)
         {
             AsyncOperation operation;
             try
             {
-                operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+                operation = StartSceneLoad(scenePath, loadFromEditorAsset);
             }
             catch (Exception exception)
             {
@@ -167,30 +199,53 @@ namespace TestGame.Core
             if (operation == null)
             {
                 IsLoading = false;
-                Debug.LogWarning($"{nameof(GameBootstrap)}: Unity could not start loading '{sceneName}'.", this);
+                Debug.LogWarning($"{nameof(GameBootstrap)}: Unity could not start loading '{scenePath}'.", this);
                 yield break;
             }
 
             while (!operation.isDone)
                 yield return null;
 
-            string loadedSceneName = SceneManager.GetActiveScene().name;
-            CurrentLevelScene = string.IsNullOrEmpty(loadedSceneName) ? sceneName : loadedSceneName;
+            Scene activeScene = SceneManager.GetActiveScene();
+            string loadedSceneName = activeScene.name;
+            CurrentLevelScene = string.IsNullOrEmpty(loadedSceneName) ? requestedName : loadedSceneName;
+            string loadedScenePath = activeScene.path ?? string.Empty;
+            if (string.IsNullOrEmpty(loadedScenePath) && loadFromEditorAsset)
+                loadedScenePath = scenePath;
+            _currentLevelPath = loadedScenePath;
             IsLoading = false;
             RaiseSafely(LevelLoaded, CurrentLevelScene);
         }
 
+        private static AsyncOperation StartSceneLoad(string sceneName, bool loadFromEditorAsset)
+        {
+#if UNITY_EDITOR
+            if (loadFromEditorAsset)
+            {
+                return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                    sceneName,
+                    new LoadSceneParameters(LoadSceneMode.Single));
+            }
+#endif
+            return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+        }
+
         private void SetCurrentSceneIfEmpty()
         {
-            if (!string.IsNullOrEmpty(CurrentLevelScene))
+            if (!string.IsNullOrEmpty(CurrentLevelScene) && !string.IsNullOrEmpty(_currentLevelPath))
                 return;
 
             Scene activeScene = SceneManager.GetActiveScene();
-            if (activeScene.IsValid() && activeScene.isLoaded)
+            if (!activeScene.IsValid() || !activeScene.isLoaded)
+                return;
+
+            if (string.IsNullOrEmpty(CurrentLevelScene))
                 CurrentLevelScene = activeScene.name;
+            if (string.IsNullOrEmpty(_currentLevelPath))
+                _currentLevelPath = activeScene.path ?? string.Empty;
         }
 
-        private static bool CanLoadScene(string sceneName)
+        private static bool IsSceneInBuildSettings(string sceneName)
         {
             if (SceneUtility.GetBuildIndexByScenePath(sceneName) >= 0)
                 return true;
@@ -207,6 +262,14 @@ namespace TestGame.Core
 
             return false;
         }
+
+#if UNITY_EDITOR
+        private static bool IsEditorSceneAsset(string path)
+        {
+            return path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)
+                && AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null;
+        }
+#endif
 
         // One broken listener must not leave IsLoading stuck or prevent the level from loading.
         private static void RaiseSafely(Action<string> handlers, string sceneName)

@@ -103,9 +103,9 @@ Core  ←  Gameplay
 - `Assets/Scripts/Core/GameBootstrap.cs` — постоянный менеджер сцен (`DontDestroyOnLoad`), не зависит от `Gameplay` и `UI`. Объект `Game Bootstrap` лежит в `Main.unity`; в `Dev`-сценах без него bootstrap создаётся автоматически при старте Play Mode, поэтому `GameBootstrap.Instance` доступен и при прямом запуске dev-сцены.
 - Поле `Initial Level Scene` у `Game Bootstrap` в `Main.unity` — необязательное имя сцены из Build Settings, которое загружается после `Main` (пусто — остаёмся в `Main`).
 - API для `Gameplay` и `UI`:
-  - `GameBootstrap.Instance.LoadLevel(sceneName)` — загрузить сцену из Build Settings в режиме `Single`; возвращает `false`, если уже идёт загрузка, имя пустое или сцены нет в Build Settings;
-  - `GameBootstrap.Instance.RestartLevel()` — перезагрузить текущий уровень (например, после смерти игрока);
-  - `CurrentLevelScene`, `IsLoading`, события `LevelLoadStarted(string)` и `LevelLoaded(string)`.
+  - `GameBootstrap.Instance.LoadLevel(sceneName)` — загрузить сцену в режиме `Single`; принимает имя или путь сцены из Build Settings, а в Editor Play Mode — ещё и путь к scene-ассету вне Build Settings (например, `Assets/Scenes/Dev/Fransizko.unity`; по одному имени вне Build Settings сцена не ищется). В сборке игры доступны только сцены из Build Settings. Возвращает `false`, если уже идёт загрузка, имя пустое или сцена недоступна;
+  - `GameBootstrap.Instance.RestartLevel()` — перезагрузить текущий уровень (например, после смерти игрока); в Editor Play Mode работает и для dev-сцены вне Build Settings (загрузка идёт по сохранённому пути сцены; если её нет в Build Settings, используется `EditorSceneManager.LoadSceneAsyncInPlayMode`);
+  - `CurrentLevelScene`, `IsLoading`, события `LevelLoadStarted(string)` и `LevelLoaded(string)` (оба передают имя сцены).
 - Для `A-03` и `B-03`: рестарт после смерти — `GameBootstrap.Instance.RestartLevel()`; UI подписывается на события в `OnEnable` и отписывается в `OnDisable`. `Main.unity` остаётся сценой входа в Build Settings (индекс 0).
 
 ## 5. Сцены и префабы
