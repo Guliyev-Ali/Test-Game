@@ -3,8 +3,11 @@ using UnityEngine;
 
 namespace TestGame.Gameplay
 {
-    public sealed class InteractableDoor : MonoBehaviour, IInteractable
+    public sealed class InteractableDoor : MonoBehaviour, IInteractable, IInteractorPrompt
     {
+        private const string LockedPrompt = "Locked";
+        private const string UnlockPrompt = "Press E to unlock";
+
         [SerializeField] private Transform _hinge;
         [SerializeField] private BoxCollider _panel;
         [Tooltip("Leave empty for an unlocked door.")]
@@ -19,9 +22,13 @@ namespace TestGame.Gameplay
 
         private bool _moving;
 
+        // Without a known interactor a locked door can only say that it is locked.
         public string InteractionPrompt => _moving ? string.Empty
-            : _locked ? "Press E to unlock with key"
+            : _locked ? LockedPrompt
             : _open ? "Press E to close" : "Press E to open";
+
+        string IInteractorPrompt.GetPromptFor(GameObject interactor) =>
+            !_moving && _locked && HasKey(interactor) ? UnlockPrompt : InteractionPrompt;
 
         private void Awake()
         {
@@ -30,8 +37,11 @@ namespace TestGame.Gameplay
         }
 
         public bool CanInteract(GameObject interactor) =>
-            isActiveAndEnabled && !_moving && (!_locked ||
-                (interactor.TryGetComponent(out CollectedItems items) && items.CountOf(_requiredKeyId) > 0));
+            isActiveAndEnabled && !_moving && (!_locked || HasKey(interactor));
+
+        private bool HasKey(GameObject interactor) =>
+            interactor != null && interactor.TryGetComponent(out CollectedItems items)
+            && items.CountOf(_requiredKeyId) > 0;
 
         public void Interact(GameObject interactor)
         {
