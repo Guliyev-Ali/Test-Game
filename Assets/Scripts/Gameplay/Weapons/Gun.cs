@@ -38,6 +38,9 @@ namespace TestGame.Gameplay
         public int Reserve => _looseReserve + Boxes * _config.RoundsPerBox;
         public bool IsReloading { get; private set; }
 
+        /// <summary>0 hip, 1 fully aimed down the sights. Set by <see cref="WeaponAim"/>.</summary>
+        public float AimAmount { get; internal set; }
+
         /// <summary>0 at the start of a reload, 1 at the end.</summary>
         public float ReloadProgress =>
             IsReloading && _config.ReloadTime > 0f
@@ -168,9 +171,10 @@ namespace TestGame.Gameplay
         private bool Shoot()
         {
             Vector3 direction = _aim.forward;
-            if (_config.SpreadAngle > 0f)
+            float spread = _config.SpreadAngle * Mathf.Lerp(1f, _config.AimSpreadShare, AimAmount);
+            if (spread > 0f)
             {
-                Vector2 offset = UnityEngine.Random.insideUnitCircle * Mathf.Tan(_config.SpreadAngle * Mathf.Deg2Rad);
+                Vector2 offset = UnityEngine.Random.insideUnitCircle * Mathf.Tan(spread * Mathf.Deg2Rad);
                 direction = (direction + _aim.right * offset.x + _aim.up * offset.y).normalized;
             }
 

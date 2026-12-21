@@ -14,6 +14,9 @@ namespace TestGame.Gameplay
         private PlayerInputReader _input;
         private float _pitch;
 
+        /// <summary>Multiplies the look speed, for example while aiming. 1 is normal.</summary>
+        public float SensitivityScale { get; set; } = 1f;
+
         private void Awake() => _input = GetComponent<PlayerInputReader>();
 
         private void OnEnable() => SetCursorLocked(true);
@@ -37,7 +40,7 @@ namespace TestGame.Gameplay
             float scale = _input.IsLookFromPointer
                 ? _config.MouseSensitivity
                 : _config.StickSensitivity * Time.deltaTime;
-            Vector2 look = _input.Look * scale;
+            Vector2 look = _input.Look * (scale * SensitivityScale);
 
             transform.Rotate(0f, look.x, 0f, Space.Self);
             _pitch = Mathf.Clamp(_pitch - look.y, -_config.MaxPitch, _config.MaxPitch);

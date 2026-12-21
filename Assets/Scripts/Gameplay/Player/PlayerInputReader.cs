@@ -36,6 +36,15 @@ namespace TestGame.Gameplay
         public bool WasFlashlightPressed => _flashlight.WasPressedThisFrame();
         public bool WasAttackPressed => _attack.WasPressedThisFrame();
         public bool IsAttackHeld => _attack.IsPressed();
+
+        /// <summary>
+        /// Right mouse button or the gamepad's left trigger: aim down the sights. Read from the devices directly
+        /// until the action map has an Aim action.
+        /// </summary>
+        public bool IsAimHeld =>
+            _map.enabled
+            && ((Mouse.current != null && Mouse.current.rightButton.isPressed)
+                || (Gamepad.current != null && Gamepad.current.leftTrigger.isPressed));
         public bool WasReloadPressed => _reload.WasPressedThisFrame();
 
         /// <summary>

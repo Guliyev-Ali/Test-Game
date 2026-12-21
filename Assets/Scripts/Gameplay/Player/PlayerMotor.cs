@@ -29,6 +29,12 @@ namespace TestGame.Gameplay
         public bool IsCrouching { get; private set; }
         public bool IsSprinting { get; private set; }
 
+        /// <summary>Multiplies the walking speed, for example while aiming. 1 is normal.</summary>
+        public float SpeedScale { get; set; } = 1f;
+
+        /// <summary>True while something (aiming) does not allow sprinting.</summary>
+        public bool SprintBlocked { get; set; }
+
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
@@ -58,7 +64,7 @@ namespace TestGame.Gameplay
         {
             Vector2 move = _input.Move;
             bool hasStamina = _stamina == null || _stamina.CanSprint;
-            IsSprinting = _input.IsSprintHeld && !IsCrouching && move.y > 0.1f && hasStamina;
+            IsSprinting = _input.IsSprintHeld && !IsCrouching && move.y > 0.1f && hasStamina && !SprintBlocked;
             if (_stamina != null)
             {
                 _stamina.SetMoving(move.sqrMagnitude > 0.01f);
@@ -69,6 +75,7 @@ namespace TestGame.Gameplay
             float speed = IsCrouching ? _config.CrouchSpeed
                 : IsSprinting ? _config.SprintSpeed
                 : _config.WalkSpeed;
+            speed *= SpeedScale;
             Vector3 targetVelocity = transform.TransformDirection(new Vector3(move.x, 0f, move.y)) * speed;
 
             bool wasGrounded = _controller.isGrounded;

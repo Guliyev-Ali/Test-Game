@@ -25,6 +25,9 @@ namespace TestGame.Gameplay
         [Tooltip("Layers a shot can hit.")]
         [SerializeField] private LayerMask _hitLayers = Physics.DefaultRaycastLayers;
 
+        [Tooltip("Share of the spread left while aiming down the sights.")]
+        [SerializeField, Range(0f, 1f)] private float _aimSpreadShare = 0.2f;
+
         [Header("Ammo")]
         [SerializeField, Min(1)] private int _magazineSize = 8;
         [SerializeField, Min(0)] private int _startInMagazine = 8;
@@ -54,6 +57,7 @@ namespace TestGame.Gameplay
         public float Range => _range;
         public float SpreadAngle => _spreadAngle;
         public LayerMask HitLayers => _hitLayers;
+        public float AimSpreadShare => _aimSpreadShare;
         public int MagazineSize => _magazineSize;
         public int StartInMagazine => Mathf.Min(_startInMagazine, _magazineSize);
         public int StartReserve => _startReserve;
