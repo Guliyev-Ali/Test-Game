@@ -15,7 +15,7 @@ namespace TestGame.Gameplay
 
         private Health _health;
         private Flashlight _flashlight;
-        private Gun _gun;
+        private WeaponHolder _weapons;
         private Stamina _stamina;
         private Inventory _inventory;
         private readonly StringBuilder _slotsText = new();
@@ -28,7 +28,7 @@ namespace TestGame.Gameplay
         {
             _health = GetComponent<Health>();
             _flashlight = GetComponent<Flashlight>();
-            _gun = GetComponent<Gun>();
+            _weapons = GetComponent<WeaponHolder>();
             _stamina = GetComponent<Stamina>();
             _inventory = GetComponent<Inventory>();
             if (!Debug.isDebugBuild)
@@ -71,8 +71,9 @@ namespace TestGame.Gameplay
                 stamina = $"\nStamina {Mathf.CeilToInt(_stamina.Current)}{(_stamina.IsExhausted ? "  (out of breath)" : string.Empty)}  [Shift]";
 
             string ammo = string.Empty;
-            if (_gun != null)
-                ammo = $"\nAmmo {_gun.InMagazine} / {_gun.Reserve}{(_gun.IsReloading ? "  (reloading...)" : string.Empty)}  [R]";
+            Gun gun = _weapons != null ? _weapons.Equipped : null;
+            if (gun != null)
+                ammo = $"\n{gun.Config.DisplayName}: {gun.InMagazine} / {gun.Reserve}{(gun.IsReloading ? "  (reloading...)" : string.Empty)}  [R]";
 
             string saved = Time.unscaledTime < _savedMessageUntil ? "\nGame saved" : string.Empty;
             string text = $"HP {Mathf.CeilToInt(_health.Current)} / {Mathf.RoundToInt(_health.Max)}{bandage}{stamina}{light}{ammo}{keys}{saved}";
