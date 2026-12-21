@@ -11,7 +11,7 @@ namespace TestGame.Gameplay
         [SerializeField, Min(0f)] private float _pickupTolerance = 0.18f;
 
         private readonly RaycastHit[] _nearby = new RaycastHit[16];
-        private readonly RaycastHit[] _sightHits = new RaycastHit[16];
+        private readonly PlayerRaycast _sight = new();
         private PlayerInputReader _input;
         private ItemPickup _highlighted;
         private string _prompt = string.Empty;
@@ -76,33 +76,8 @@ namespace TestGame.Gameplay
             return best != null ? best : direct;
         }
 
-        // Looking down can intersect the top of the player's own capsule.
-        private bool FirstVisibleHit(Ray ray, out RaycastHit nearest)
-        {
-            nearest = default;
-            RaycastHit[] hits = _sightHits;
-            int count = Physics.RaycastNonAlloc(ray, hits, _reach,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            // A full buffer may have dropped the nearest hit (results are unordered).
-            // Rare in practice, so the allocating query is acceptable here.
-            if (count == hits.Length)
-            {
-                hits = Physics.RaycastAll(ray, _reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                count = hits.Length;
-            }
-
-            float distance = float.PositiveInfinity;
-            for (int i = 0; i < count; i++)
-            {
-                RaycastHit hit = hits[i];
-                if (hit.distance >= distance || hit.collider.transform.IsChildOf(transform)) continue;
-
-                nearest = hit;
-                distance = hit.distance;
-            }
-
-            return nearest.collider != null;
-        }
+        private bool FirstVisibleHit(Ray ray, out RaycastHit nearest) =>
+            _sight.TryHit(ray, transform, _reach, Physics.DefaultRaycastLayers, out nearest);
 
         private void SetFocus(IInteractable target)
         {

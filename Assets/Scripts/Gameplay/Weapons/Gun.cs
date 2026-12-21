@@ -18,6 +18,8 @@ namespace TestGame.Gameplay
         [Tooltip("Where ammo boxes are kept. Optional.")]
         [SerializeField] private Inventory _items;
 
+        private readonly PlayerRaycast _shots = new();
+        private Transform _owner;
         private int _inMagazine;
         private int _looseReserve;
         private float _nextShotTime;
@@ -54,6 +56,8 @@ namespace TestGame.Gameplay
 
         private void Awake()
         {
+            var holder = GetComponentInParent<WeaponHolder>();
+            _owner = holder != null ? holder.transform : _input != null ? _input.transform : null;
             _inMagazine = _config.StartInMagazine;
             _looseReserve = _config.StartReserve;
         }
@@ -178,8 +182,8 @@ namespace TestGame.Gameplay
                 direction = (direction + _aim.right * offset.x + _aim.up * offset.y).normalized;
             }
 
-            if (!Physics.Raycast(_aim.position, direction, out RaycastHit hit, _config.Range, _config.HitLayers,
-                    QueryTriggerInteraction.Ignore))
+            if (!_shots.TryHit(new Ray(_aim.position, direction), _owner, _config.Range, _config.HitLayers,
+                    out RaycastHit hit))
                 return false;
 
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
