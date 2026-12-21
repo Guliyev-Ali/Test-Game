@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TestGame.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,6 +13,7 @@ namespace TestGame.Gameplay
     /// through its <see cref="Health"/>. The level needs a baked NavMesh.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent), typeof(Health))]
+    [NoAutoStaticsCleanup] // Enemies leave the Active list in OnDisable, so it is empty between Play Mode sessions.
     public sealed class EnemyAI : MonoBehaviour
     {
         private const float SightInterval = 0.1f;

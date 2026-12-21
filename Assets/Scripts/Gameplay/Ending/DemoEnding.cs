@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace TestGame.Gameplay
@@ -9,6 +10,7 @@ namespace TestGame.Gameplay
     /// fades to black and "To be continued" appears; the player's controls stop. The proper end screen is UI
     /// (zone B); until it exists this component draws a plain placeholder.
     /// </summary>
+    [NoAutoStaticsCleanup] // ResetForPlayMode clears Reached when Play Mode starts.
     public sealed class DemoEnding : MonoBehaviour
     {
         [Tooltip("The ending starts when this boss fight is won. Optional: Begin can be called directly.")]

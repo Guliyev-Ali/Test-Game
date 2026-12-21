@@ -1,5 +1,6 @@
 using System.Collections;
 using TestGame.Core;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace TestGame.Gameplay
@@ -9,6 +10,7 @@ namespace TestGame.Gameplay
     /// <see cref="Checkpoint"/>. It cannot be used while an enemy is hunting the player. The voice clip comes from
     /// zone B; until then a short burst of static plays.
     /// </summary>
+    [NoAutoStaticsCleanup] // The cached placeholder clip is checked for null before use.
     public sealed class SaveRadio : MonoBehaviour, IInteractable, IInteractorPrompt
     {
         private const string UsePrompt = "Press E to use the radio";

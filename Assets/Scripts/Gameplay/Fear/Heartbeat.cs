@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace TestGame.Gameplay
@@ -8,6 +9,7 @@ namespace TestGame.Gameplay
     /// it beats; an enemy close by pushes it further. The beat sound comes from zone B; until then a soft generated
     /// "lub-dub" plays. Other systems can read <see cref="Fear"/> (0 calm, 1 terrified) at any health.
     /// </summary>
+    [NoAutoStaticsCleanup] // The cached placeholder clip is checked for null before use.
     public sealed class Heartbeat : MonoBehaviour
     {
         [SerializeField] private Health _health;
