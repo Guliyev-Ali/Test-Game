@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TestGame.Gameplay
 {
     /// <summary>
-    /// A hitscan firearm held by the player: one shot per click, a magazine, reloading with R and spare ammo
+    /// A hitscan firearm held by the player: one shot per click (or a stream while held, for automatic weapons), a magazine, reloading with R and spare ammo
     /// from picked-up ammo boxes. Damages anything with <see cref="IDamageable"/>.
     /// Reports to the HUD through <see cref="GameEvents.AmmoChanged"/>.
     /// </summary>
@@ -59,6 +59,9 @@ namespace TestGame.Gameplay
         {
             if (_items != null)
                 _items.Changed += OnItemsChanged;
+
+            // Drawing the weapon shows its ammo. Before Start the HUD may not listen yet; Start reports again.
+            Report();
         }
 
         private void OnDisable()
@@ -83,7 +86,8 @@ namespace TestGame.Gameplay
                     StartReload();
 
                 // The click that locks the cursor again must not fire.
-                if (_input.WasAttackPressed && _cursorWasLocked)
+                bool trigger = _config.Automatic ? _input.IsAttackHeld : _input.WasAttackPressed;
+                if (trigger && _cursorWasLocked)
                     TryFire();
             }
         }
@@ -98,7 +102,8 @@ namespace TestGame.Gameplay
 
             if (_inMagazine <= 0)
             {
-                _nextShotTime = Time.time + _config.FireInterval;
+                // A held automatic trigger clicks once, not every frame.
+                _nextShotTime = Time.time + Mathf.Max(_config.FireInterval, 0.3f);
                 DryFired?.Invoke(this);
                 if (_config.AutoReloadWhenEmpty)
                     StartReload();
@@ -186,6 +191,9 @@ namespace TestGame.Gameplay
             if (itemId == _config.AmmoItemId)
                 Report();
         }
+
+        /// <summary>Sends the current ammo to the HUD again, for example when this weapon is drawn.</summary>
+        public void ReportAmmo() => Report();
 
         private void Report() => GameEvents.RaiseAmmoChanged(new AmmoChangedEvent(_inMagazine, Reserve));
     }

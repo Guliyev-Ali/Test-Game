@@ -1,11 +1,10 @@
-using System.Text;
 using UnityEngine;
 
 namespace TestGame.Gameplay
 {
     /// <summary>
-    /// Temporary developer aid until the HUD (zone B) exists: small health, stamina, flashlight, ammo and inventory
-    /// text in the corner. Editor and development builds only. Hides itself as soon as a canvas whose name contains
+    /// Temporary developer aid until the HUD (zone B) exists: small health, stamina, flashlight and ammo text in the
+    /// corner, and a plain six-slot window while the inventory is open (click a slot to use it). Editor and development builds only. Hides itself as soon as a canvas whose name contains
     /// "HUD" is active in the scene.
     /// </summary>
     [RequireComponent(typeof(Health))]
@@ -15,10 +14,10 @@ namespace TestGame.Gameplay
 
         private Health _health;
         private Flashlight _flashlight;
-        private Gun _gun;
+        private WeaponHolder _weapons;
         private Stamina _stamina;
         private Inventory _inventory;
-        private readonly StringBuilder _slotsText = new();
+        private GUIStyle _slotStyle;
         private GUIStyle _style;
         private float _nextHudCheck;
         private float _savedMessageUntil;
@@ -28,7 +27,7 @@ namespace TestGame.Gameplay
         {
             _health = GetComponent<Health>();
             _flashlight = GetComponent<Flashlight>();
-            _gun = GetComponent<Gun>();
+            _weapons = GetComponent<WeaponHolder>();
             _stamina = GetComponent<Stamina>();
             _inventory = GetComponent<Inventory>();
             if (!Debug.isDebugBuild)
@@ -57,7 +56,7 @@ namespace TestGame.Gameplay
 
             _style ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
             string bandage = _health.IsBandaging ? "  (bandage...)" : string.Empty;
-            string keys = _inventory != null ? "\n" + DescribeInventory() : string.Empty;
+            string keys = _inventory != null ? "\n[I] / [Tab] inventory" : string.Empty;
             string light = string.Empty;
             if (_flashlight != null)
             {
@@ -71,8 +70,9 @@ namespace TestGame.Gameplay
                 stamina = $"\nStamina {Mathf.CeilToInt(_stamina.Current)}{(_stamina.IsExhausted ? "  (out of breath)" : string.Empty)}  [Shift]";
 
             string ammo = string.Empty;
-            if (_gun != null)
-                ammo = $"\nAmmo {_gun.InMagazine} / {_gun.Reserve}{(_gun.IsReloading ? "  (reloading...)" : string.Empty)}  [R]";
+            Gun gun = _weapons != null ? _weapons.Equipped : null;
+            if (gun != null)
+                ammo = $"\n{gun.Config.DisplayName}: {gun.InMagazine} / {gun.Reserve}{(gun.IsReloading ? "  (reloading...)" : string.Empty)}  [R]";
 
             string saved = Time.unscaledTime < _savedMessageUntil ? "\nGame saved" : string.Empty;
             string text = $"HP {Mathf.CeilToInt(_health.Current)} / {Mathf.RoundToInt(_health.Max)}{bandage}{stamina}{light}{ammo}{keys}{saved}";
@@ -82,20 +82,41 @@ namespace TestGame.Gameplay
             GUI.Label(new Rect(area.x + 1f, area.y + 1f, area.width, area.height), text, _style);
             _style.normal.textColor = _health.IsAlive ? Color.white : new Color(1f, 0.3f, 0.3f);
             GUI.Label(area, text, _style);
+
+            if (_inventory != null && _inventory.IsOpen)
+                DrawInventoryWindow();
         }
 
-        private string DescribeInventory()
+        private void DrawInventoryWindow()
         {
-            _slotsText.Clear();
+            const float size = 120f;
+            const float gap = 10f;
+            float width = Inventory.SlotCount * size + (Inventory.SlotCount - 1) * gap;
+            float left = (Screen.width - width) * 0.5f;
+            float top = Screen.height * 0.5f - size * 0.5f;
+
+            Color before = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.DrawTexture(new Rect(left - 20f, top - 50f, width + 40f, size + 100f), Texture2D.whiteTexture);
+            GUI.color = before;
+
+            _slotStyle ??= new GUIStyle(GUI.skin.button) { fontSize = 16, wordWrap = true };
+            _style.normal.textColor = Color.white;
+            GUI.Label(new Rect(left, top - 42f, width, 32f), "Inventory - click or press 1-6 to use,  I / Tab / Esc to close", _style);
             for (int i = 0; i < Inventory.SlotCount; i++)
             {
                 var slot = _inventory.GetSlot(i);
-                string mark = i == _inventory.SelectedIndex ? ">" : string.Empty;
-                string item = slot.IsEmpty ? "-" : slot.Count > 1 ? $"{slot.DisplayName} x{slot.Count}" : slot.DisplayName;
-                _slotsText.Append(mark).Append('[').Append(i + 1).Append("] ").Append(item).Append("  ");
+                string label = slot.IsEmpty ? $"{i + 1}\n\n-" : slot.Count > 1 ? $"{i + 1}\n\n{slot.DisplayName}\nx{slot.Count}" : $"{i + 1}\n\n{slot.DisplayName}";
+                var rect = new Rect(left + i * (size + gap), top, size, size);
+                GUI.color = i == _inventory.SelectedIndex ? new Color(1f, 0.85f, 0.4f) : Color.white;
+                if (GUI.Button(rect, label, _slotStyle) && !slot.IsEmpty)
+                {
+                    _inventory.Select(i);
+                    _inventory.UseSlot(i);
+                }
             }
 
-            return _slotsText.ToString();
+            GUI.color = before;
         }
 
         // Name convention agreed with zone B; no reference to UI code is needed.

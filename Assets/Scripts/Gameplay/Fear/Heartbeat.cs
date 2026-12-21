@@ -4,9 +4,9 @@ using UnityEngine;
 namespace TestGame.Gameplay
 {
     /// <summary>
-    /// The heartbeat the player hears all the time. It speeds up and gets louder with fear: an awake enemy close by
-    /// (more when it is hunting) or low health. The beat sound comes from zone B; until then a soft generated
-    /// "lub-dub" plays. Other systems can read <see cref="Fear"/> (0 calm, 1 terrified).
+    /// The heartbeat the player hears when health is low (in the red). The lower the health, the faster and louder
+    /// it beats; an enemy close by pushes it further. The beat sound comes from zone B; until then a soft generated
+    /// "lub-dub" plays. Other systems can read <see cref="Fear"/> (0 calm, 1 terrified) at any health.
     /// </summary>
     public sealed class Heartbeat : MonoBehaviour
     {
@@ -21,17 +21,19 @@ namespace TestGame.Gameplay
         [SerializeField, Min(1f)] private float _enemyRange = 15f;
         [Tooltip("Share of the fear an enemy causes when it is not hunting the player.")]
         [SerializeField, Range(0f, 1f)] private float _unawareEnemyShare = 0.45f;
-        [Tooltip("Below this health share, low health adds fear.")]
-        [SerializeField, Range(0f, 1f)] private float _lowHealthShare = 0.4f;
+        [Tooltip("The heartbeat is heard only below this health share (the red zone).")]
+        [SerializeField, Range(0f, 1f)] private float _lowHealthShare = 0.3f;
         [Tooltip("How fast fear rises and falls, per second.")]
         [SerializeField, Min(0.01f)] private float _riseSpeed = 1.2f;
         [SerializeField, Min(0.01f)] private float _fallSpeed = 0.2f;
 
         [Header("Beat")]
-        [SerializeField, Min(20f)] private float _calmRate = 58f;
-        [SerializeField, Min(20f)] private float _panicRate = 150f;
-        [SerializeField, Range(0f, 1f)] private float _calmVolume = 0.12f;
-        [SerializeField, Range(0f, 1f)] private float _panicVolume = 0.75f;
+        [Tooltip("Beats per minute just below the red line.")]
+        [SerializeField, Min(20f)] private float _calmRate = 85f;
+        [Tooltip("Beats per minute near death.")]
+        [SerializeField, Min(20f)] private float _panicRate = 160f;
+        [SerializeField, Range(0f, 1f)] private float _calmVolume = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float _panicVolume = 0.85f;
 
         private static AudioClip _placeholder;
         private float _nextBeat;
@@ -53,7 +55,8 @@ namespace TestGame.Gameplay
             float speed = target > Fear ? _riseSpeed : _fallSpeed;
             Fear = Mathf.MoveTowards(Fear, target, speed * Time.deltaTime);
 
-            if (Time.time < _nextBeat)
+            // Silent while health is above the red line.
+            if (HealthFear() <= 0f || Time.time < _nextBeat)
                 return;
 
             _nextBeat = Time.time + 60f / BeatsPerMinute;

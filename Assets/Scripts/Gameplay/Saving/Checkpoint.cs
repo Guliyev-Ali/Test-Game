@@ -92,6 +92,9 @@ namespace TestGame.Gameplay
             foreach (Gun gun in player.GetComponentsInChildren<Gun>(true))
                 data.Guns[PathOf(gun.transform)] = new Vector2Int(gun.InMagazine, gun.LooseReserve);
 
+            if (player.TryGetComponent(out WeaponHolder holder))
+                data.EquippedWeapon = holder.EquippedItemId;
+
         }
 
         private static void CaptureLevel(Scene scene, CheckpointData data)
@@ -188,6 +191,9 @@ namespace TestGame.Gameplay
                 if (_data.Guns.TryGetValue(PathOf(gun.transform), out Vector2Int ammo))
                     gun.Restore(ammo.x, ammo.y);
             }
+
+            if (player.TryGetComponent(out WeaponHolder holder))
+                holder.EquipOnLoad(_data.EquippedWeapon);
 
         }
 
