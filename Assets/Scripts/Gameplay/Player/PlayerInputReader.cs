@@ -28,8 +28,6 @@ namespace TestGame.Gameplay
         public bool IsCrouchHeld => _crouch.IsPressed();
         public bool WasJumpPressed => _jump.WasPressedThisFrame();
         public bool WasInteractPressed => _interact.WasPressedThisFrame();
-        public bool IsInteractHeld => _interact.IsPressed();
-        public bool WasInteractPerformed => _interact.WasPerformedThisFrame();
 
         private void Awake()
         {

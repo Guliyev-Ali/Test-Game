@@ -2160,7 +2160,7 @@ GameObject:
   - component: {fileID: 602389861}
   - component: {fileID: 602389860}
   m_Layer: 0
-  m_Name: HOLD   E
+  m_Name: PRESS   E
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2176,7 +2176,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.8, z: -0.14}
-  m_LocalScale: {x: 0.4312865, y: 0.4312865, z: 0.4312865}
+  m_LocalScale: {x: 0.43701798, y: 0.43701798, z: 0.43701798}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1397539072}
@@ -2189,7 +2189,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 602389858}
-  m_Text: HOLD   E
+  m_Text: PRESS   E
   m_OffsetZ: 0
   m_CharacterSize: 0.04
   m_LineSpacing: 1

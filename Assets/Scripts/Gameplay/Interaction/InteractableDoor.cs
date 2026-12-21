@@ -20,8 +20,8 @@ namespace TestGame.Gameplay
         private bool _moving;
 
         public string InteractionPrompt => _moving ? string.Empty
-            : _locked ? "Locked - key required"
-            : _open ? "Hold to close" : "Hold to open";
+            : _locked ? "Press E to unlock with key"
+            : _open ? "Press E to close" : "Press E to open";
 
         private void Awake()
         {
