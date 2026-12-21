@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98d21459ddb56404f851cbf95bd29f2f, type: 3}
+  m_Name: DoctorEnemyConfig
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.EnemyConfig
+  _patrolSpeed: 1.4
+  _chaseSpeed: 3.6
+  _turnSpeed: 360
+  _acceleration: 12
+  _patrolWait: 1.5
+  _sightRange: 15
+  _sightAngle: 110
+  _closeSenseRange: 2.5
+  _eyeHeight: 2
+  _loseTargetAfter: 4
+  _searchWait: 3
+  _attackRange: 1.9
+  _attackReach: 0.4
+  _attackAngle: 90
+  _attackDamage: 25
+  _attackWindup: 0.7
+  _attackRecovery: 0.8
