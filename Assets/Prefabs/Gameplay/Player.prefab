@@ -47,6 +47,8 @@ GameObject:
   - component: {fileID: 1693247659947175249}
   - component: {fileID: 194421384320563981}
   - component: {fileID: 7852821444310650944}
+  - component: {fileID: 1740346564759275720}
+  - component: {fileID: 1771450027790285095}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -162,6 +164,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.PlayerInteraction
   _view: {fileID: 9099397180432585256}
   _reach: 2.5
+  _pickupTolerance: 0.18
+--- !u!114 &1740346564759275720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4262393136811033508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9638c2ec0f27048b67e312695728dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.Health
+  _config: {fileID: 11400000, guid: 9c1a630720dc1524189584568cf65a47, type: 2}
+  _reportToHud: 1
+--- !u!114 &1771450027790285095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4262393136811033508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 395c802d8d065b74bbf311ca039fbf89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.PlayerDeath
+  _config: {fileID: 11400000, guid: 9c1a630720dc1524189584568cf65a47, type: 2}
+  _disableOnDeath:
+  - {fileID: 1210522772144670286}
+  - {fileID: 1693247659947175249}
+  - {fileID: 5727003378759150402}
+  - {fileID: 7852821444310650944}
+  _view: {fileID: 2826002497359726814}
+  _fallHeight: 1.4
+  _fallDuration: 0.6
 --- !u!1 &4947480244970516103
 GameObject:
   m_ObjectHideFlags: 0
