@@ -4,7 +4,8 @@ namespace TestGame.Gameplay
 {
     /// <summary>
     /// Temporary developer aid until the HUD (zone B) exists: small health, stamina, flashlight and ammo text in the
-    /// corner, and a plain six-slot window while the inventory is open (click a slot to use it). Editor and development builds only. Hides itself as soon as a canvas whose name contains
+    /// corner, a crosshair in the middle (hidden while aiming down the sights), and a plain six-slot window while the
+    /// inventory is open (click a slot to use it). Editor and development builds only. Hides itself as soon as a canvas whose name contains
     /// "HUD" is active in the scene.
     /// </summary>
     [RequireComponent(typeof(Health))]
@@ -18,6 +19,7 @@ namespace TestGame.Gameplay
         private Stamina _stamina;
         private Inventory _inventory;
         private GUIStyle _slotStyle;
+        private WeaponAim _aim;
         private GUIStyle _style;
         private float _nextHudCheck;
         private float _savedMessageUntil;
@@ -30,6 +32,7 @@ namespace TestGame.Gameplay
             _weapons = GetComponent<WeaponHolder>();
             _stamina = GetComponent<Stamina>();
             _inventory = GetComponent<Inventory>();
+            _aim = GetComponent<WeaponAim>();
             if (!Debug.isDebugBuild)
                 enabled = false;
         }
@@ -85,6 +88,35 @@ namespace TestGame.Gameplay
 
             if (_inventory != null && _inventory.IsOpen)
                 DrawInventoryWindow();
+            else
+                DrawCrosshair();
+        }
+
+        private void DrawCrosshair()
+        {
+            if (!_health.IsAlive || _weapons == null || _weapons.Equipped == null || (_aim != null && _aim.IsAiming))
+                return;
+
+            const float length = 8f;
+            const float gap = 5f;
+            const float thickness = 2f;
+            float x = Screen.width * 0.5f;
+            float y = Screen.height * 0.5f;
+            DrawBar(new Rect(x - gap - length, y - thickness * 0.5f, length, thickness));
+            DrawBar(new Rect(x + gap, y - thickness * 0.5f, length, thickness));
+            DrawBar(new Rect(x - thickness * 0.5f, y - gap - length, thickness, length));
+            DrawBar(new Rect(x - thickness * 0.5f, y + gap, thickness, length));
+        }
+
+        // White bar with a thin dark edge so it shows on light and dark walls.
+        private static void DrawBar(Rect bar)
+        {
+            Color before = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.DrawTexture(new Rect(bar.x - 1f, bar.y - 1f, bar.width + 2f, bar.height + 2f), Texture2D.whiteTexture);
+            GUI.color = new Color(1f, 1f, 1f, 0.85f);
+            GUI.DrawTexture(bar, Texture2D.whiteTexture);
+            GUI.color = before;
         }
 
         private void DrawInventoryWindow()
