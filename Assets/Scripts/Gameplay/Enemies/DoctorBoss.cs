@@ -34,6 +34,7 @@ namespace TestGame.Gameplay
         private float _huntTime;
         private float _nextReach;
         private Coroutine _reach;
+        private float _lampIntensity;
         private Renderer[] _renderers = Array.Empty<Renderer>();
         private MaterialPropertyBlock _glow;
 
@@ -105,6 +106,7 @@ namespace TestGame.Gameplay
 
         private IEnumerator Reach()
         {
+            _lampIntensity = _lamp != null ? _lamp.intensity : 0f;
             IsReaching = true;
             _ai.SetHeld(true);
             if (_body != null)
@@ -112,16 +114,13 @@ namespace TestGame.Gameplay
             ReachChanged?.Invoke(this, true);
 
             float end = Time.time + _reachDuration;
-            float lampIntensity = _lamp != null ? _lamp.intensity : 0f;
-            while (Time.time < end)
+            while (IsReaching && Time.time < end)
             {
                 if (_lamp != null)
-                    _lamp.intensity = lampIntensity * (Mathf.PerlinNoise(Time.time * 9f, 0.3f) > 0.45f ? 1f : 0.3f);
+                    _lamp.intensity = _lampIntensity * (Mathf.PerlinNoise(Time.time * 9f, 0.3f) > 0.45f ? 1f : 0.3f);
                 yield return null;
             }
 
-            if (_lamp != null)
-                _lamp.intensity = lampIntensity;
             _reach = null;
             EndReach();
         }
@@ -138,6 +137,8 @@ namespace TestGame.Gameplay
                 return;
 
             IsReaching = false;
+            if (_lamp != null)
+                _lamp.intensity = _lampIntensity;
             _huntTime = 0f;
             _nextReach = NextInterval();
             if (_body != null)
