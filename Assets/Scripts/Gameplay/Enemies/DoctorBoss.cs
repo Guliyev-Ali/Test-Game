@@ -6,173 +6,118 @@ using UnityEngine;
 namespace TestGame.Gameplay
 {
     /// <summary>
-    /// The Doctor's boss fight. Its many arms shield it, so shots from the front do less damage. Every few
-    /// seconds of the hunt it stops and reaches up to the operating lamp with all its arms: for that moment its body
-    /// glows red, is open, and every shot does full damage. Shots in the back always do full damage.
+    /// What makes the Doctor a boss rather than a plain enemy (with a lot of health in its config, and a head that
+    /// takes double damage through a <see cref="WeakSpot"/>): heavy fire in a short time staggers it for a moment,
+    /// and below half health it gets angry, moving and striking faster.
     /// </summary>
     [RequireComponent(typeof(EnemyAI), typeof(Health))]
     public sealed class DoctorBoss : MonoBehaviour
     {
-        [Header("Shield")]
-        [Tooltip("Damage share that gets through the arms from the front.")]
-        [SerializeField, Range(0f, 1f)] private float _guardedDamageShare = 0.4f;
-        [Tooltip("A hit counts as from behind when it comes from more than this angle off the Doctor's face.")]
-        [SerializeField, Range(90f, 180f)] private float _behindAngle = 110f;
+        [Header("Stagger")]
+        [Tooltip("Damage within the stagger window that makes it stagger.")]
+        [SerializeField, Min(1f)] private float _staggerDamage = 90f;
+        [SerializeField, Min(0.1f)] private float _staggerWindow = 1.5f;
+        [SerializeField, Min(0.1f)] private float _staggerDuration = 1.2f;
+        [Tooltip("Seconds after a stagger before the next one can happen.")]
+        [SerializeField, Min(0f)] private float _staggerCooldown = 6f;
 
-        [Header("Reaching for the lamp")]
-        [Tooltip("Seconds of hunting between two reaches, picked at random in this range.")]
-        [SerializeField] private Vector2 _reachInterval = new Vector2(4f, 6f);
-        [SerializeField, Min(0.5f)] private float _reachDuration = 3f;
-        [Tooltip("Colour the body glows while it is open to full damage.")]
-        [SerializeField] private Color _openColor = new Color(0.85f, 0.12f, 0.08f);
-        [Tooltip("The lamp it reaches for. It flickers during the reach. Optional.")]
-        [SerializeField] private Light _lamp;
+        [Header("Rage")]
+        [Tooltip("Below this share of health it gets angry.")]
+        [SerializeField, Range(0f, 1f)] private float _rageHealthShare = 0.5f;
+        [SerializeField, Min(1f)] private float _rageMoveSpeed = 1.35f;
+        [SerializeField, Min(1f)] private float _rageAttackSpeed = 1.4f;
 
         private EnemyAI _ai;
         private Health _health;
         private EnemyBodyAnimator _body;
-        private float _huntTime;
-        private float _nextReach;
-        private Coroutine _reach;
-        private float _lampIntensity;
-        private Renderer[] _renderers = Array.Empty<Renderer>();
-        private MaterialPropertyBlock _glow;
+        private float _recentDamage;
+        private float _windowStart = float.NegativeInfinity;
+        private float _nextStaggerTime;
+        private Coroutine _stagger;
 
-        /// <summary>Raised when a reach starts (true) and ends (false).</summary>
-        public event Action<DoctorBoss, bool> ReachChanged;
+        /// <summary>Raised when a stagger starts.</summary>
+        public event Action<DoctorBoss> Staggered;
 
-        /// <summary>Raised when a shot hits the shield and does reduced damage.</summary>
-        public event Action<DoctorBoss> Blocked;
+        /// <summary>Raised once when it gets angry.</summary>
+        public event Action<DoctorBoss> Enraged;
 
-        public bool IsReaching { get; private set; }
+        public bool IsStaggered => _stagger != null;
+        public bool IsEnraged { get; private set; }
 
         private void Awake()
         {
             _ai = GetComponent<EnemyAI>();
             _health = GetComponent<Health>();
             _body = GetComponent<EnemyBodyAnimator>();
-            _nextReach = NextInterval();
-            _renderers = GetComponentsInChildren<Renderer>();
-            _glow = new MaterialPropertyBlock();
         }
 
         private void OnEnable()
         {
-            _health.DamageScaler = ScaleDamage;
+            _health.Damaged += OnDamaged;
             _ai.Died += OnDied;
         }
 
         private void OnDisable()
         {
-            if (_health.DamageScaler == ScaleDamage)
-                _health.DamageScaler = null;
+            _health.Damaged -= OnDamaged;
             _ai.Died -= OnDied;
-            EndReach();
+            StopStagger();
         }
 
-        private void Update()
+        private void OnDamaged(DamageInfo damage)
         {
-            if (IsReaching)
-            {
-                SetGlow(0.55f + 0.45f * Mathf.Sin(Time.time * 10f));
-                return;
-            }
-
-            if (!_ai.IsHunting)
+            if (!_health.IsAlive)
                 return;
 
-            // Time keeps counting during strikes; the reach waits only until the strike is over.
-            _huntTime += Time.deltaTime;
-            if (_huntTime >= _nextReach && _ai.State != EnemyState.Attack)
-                _reach = StartCoroutine(Reach());
-        }
-
-        private float ScaleDamage(DamageInfo damage)
-        {
-            if (IsReaching || !_health.IsAlive)
-                return 1f;
-
-            if (damage.Source != null)
+            if (Time.time > _windowStart + _staggerWindow)
             {
-                Vector3 toSource = damage.Source.transform.position - transform.position;
-                toSource.y = 0f;
-                if (toSource.sqrMagnitude > 0.01f && Vector3.Angle(transform.forward, toSource) > _behindAngle)
-                    return 1f;
+                _windowStart = Time.time;
+                _recentDamage = 0f;
             }
 
-            Blocked?.Invoke(this);
-            return _guardedDamageShare;
+            _recentDamage += damage.Amount;
+            if (_recentDamage >= _staggerDamage && Time.time >= _nextStaggerTime && _stagger == null)
+                _stagger = StartCoroutine(Stagger());
+
+            if (!IsEnraged && _health.Current <= _health.Max * _rageHealthShare)
+                Enrage();
         }
 
-        private IEnumerator Reach()
+        private IEnumerator Stagger()
         {
-            _lampIntensity = _lamp != null ? _lamp.intensity : 0f;
-            IsReaching = true;
+            _recentDamage = 0f;
+            _nextStaggerTime = Time.time + _staggerDuration + _staggerCooldown;
             _ai.SetHeld(true);
             if (_body != null)
-                _body.SetArmsUp(true, 0.6f);
-            ReachChanged?.Invoke(this, true);
+                _body.Stagger(_staggerDuration);
+            Staggered?.Invoke(this);
 
-            float end = Time.time + _reachDuration;
-            while (IsReaching && Time.time < end)
-            {
-                if (_lamp != null)
-                    _lamp.intensity = _lampIntensity * (Mathf.PerlinNoise(Time.time * 9f, 0.3f) > 0.45f ? 1f : 0.3f);
-                yield return null;
-            }
+            yield return new WaitForSeconds(_staggerDuration);
 
-            _reach = null;
-            EndReach();
+            _stagger = null;
+            _ai.SetHeld(false);
         }
 
-        private void EndReach()
+        private void Enrage()
         {
-            if (_reach != null)
-            {
-                StopCoroutine(_reach);
-                _reach = null;
-            }
+            IsEnraged = true;
+            _ai.SpeedMultiplier = _rageMoveSpeed;
+            _ai.AttackSpeedMultiplier = _rageAttackSpeed;
+            if (_body != null)
+                _body.TwitchSpeedMultiplier = 2.5f;
+            Enraged?.Invoke(this);
+        }
 
-            if (!IsReaching)
+        private void StopStagger()
+        {
+            if (_stagger == null)
                 return;
 
-            IsReaching = false;
-            if (_lamp != null)
-                _lamp.intensity = _lampIntensity;
-            _huntTime = 0f;
-            _nextReach = NextInterval();
-            if (_body != null)
-                _body.SetArmsUp(false, 0.3f);
-            SetGlow(0f);
+            StopCoroutine(_stagger);
+            _stagger = null;
             _ai.SetHeld(false);
-            ReachChanged?.Invoke(this, false);
         }
 
-        private void OnDied(EnemyAI ai) => EndReach();
-
-        private void SetGlow(float amount)
-        {
-            foreach (Renderer part in _renderers)
-            {
-                if (part == null)
-                    continue;
-
-                if (amount <= 0f)
-                {
-                    part.SetPropertyBlock(null);
-                    continue;
-                }
-
-                part.GetPropertyBlock(_glow);
-                Color baseColor = part.sharedMaterial != null && part.sharedMaterial.HasProperty("_BaseColor")
-                    ? part.sharedMaterial.GetColor("_BaseColor")
-                    : Color.white;
-                _glow.SetColor("_BaseColor", Color.Lerp(baseColor, _openColor, amount));
-                part.SetPropertyBlock(_glow);
-            }
-        }
-
-        private float NextInterval() =>
-            UnityEngine.Random.Range(Mathf.Min(_reachInterval.x, _reachInterval.y), Mathf.Max(_reachInterval.x, _reachInterval.y));
+        private void OnDied(EnemyAI ai) => StopStagger();
     }
 }

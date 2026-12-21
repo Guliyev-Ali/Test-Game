@@ -28,12 +28,6 @@ namespace TestGame.Gameplay
         /// <summary>Raised after any change of the current value.</summary>
         public event Action<Health> Changed;
 
-        /// <summary>
-        /// Optional rule that scales incoming damage, for example armour that only a weak spot gets through.
-        /// Returns a multiplier; 1 is full damage.
-        /// </summary>
-        public Func<DamageInfo, float> DamageScaler { get; set; }
-
         public float Current => _current;
         public float Max => _config.MaxHealth;
         public bool IsAlive => _current > 0f;
@@ -50,12 +44,6 @@ namespace TestGame.Gameplay
         {
             if (!IsAlive || damage.Amount <= 0f || Time.time < _lastHitTime + _config.HitCooldown)
                 return;
-
-            if (DamageScaler != null)
-            {
-                float scale = Mathf.Max(0f, DamageScaler(damage));
-                damage = new DamageInfo(damage.Amount * scale, damage.Source);
-            }
 
             _lastHitTime = Time.time;
             if (_config.DamageInterruptsBandage)
