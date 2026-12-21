@@ -49,6 +49,8 @@ GameObject:
   - component: {fileID: 7852821444310650944}
   - component: {fileID: 1740346564759275720}
   - component: {fileID: 1771450027790285095}
+  - component: {fileID: 8281400110437273591}
+  - component: {fileID: 7383102430710043971}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -200,6 +202,41 @@ MonoBehaviour:
   _view: {fileID: 2826002497359726814}
   _fallHeight: 1.4
   _fallDuration: 0.6
+--- !u!114 &8281400110437273591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4262393136811033508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4415f0ad48b99b6429ccfbabe57863ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.DamageFeedback
+  _camera: {fileID: 7103053431336339829}
+  _flashMaterial: {fileID: 2100000, guid: 602285a87a94f5b45b4b91e332c263b5, type: 2}
+  _maxShakeAngle: 4
+  _maxShakeOffset: 0.04
+  _shakeRecovery: 1.8
+  _shakeFrequency: 22
+  _flashAlpha: 0.75
+  _flashFadeTime: 0.7
+  _lowHealthShare: 0.3
+  _lowHealthAlpha: 0.35
+--- !u!114 &7383102430710043971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4262393136811033508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6032215c69b9ef4d89f409fed35b933, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.HealthDebugOverlay
+  _medicineKeys: 1
 --- !u!1 &4947480244970516103
 GameObject:
   m_ObjectHideFlags: 0
