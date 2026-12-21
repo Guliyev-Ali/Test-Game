@@ -45,6 +45,8 @@ GameObject:
   - component: {fileID: 1210522772144670286}
   - component: {fileID: 5727003378759150402}
   - component: {fileID: 1693247659947175249}
+  - component: {fileID: 194421384320563981}
+  - component: {fileID: 7852821444310650944}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -134,6 +136,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.PlayerMotor
   _config: {fileID: 11400000, guid: b61439f4a22f3f942a3ce9e22bf76dda, type: 2}
   _cameraPivot: {fileID: 2826002497359726814}
+--- !u!114 &194421384320563981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4262393136811033508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dac5156d47bcc3444965389471c4be18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.CollectedItems
+--- !u!114 &7852821444310650944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4262393136811033508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71e045128055cd349993d0d39ea36bf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.PlayerInteraction
+  _view: {fileID: 9099397180432585256}
+  _reach: 2.5
 --- !u!1 &4947480244970516103
 GameObject:
   m_ObjectHideFlags: 0
