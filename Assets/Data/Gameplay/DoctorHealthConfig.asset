@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b08ee01ef79d794ea5cf9dbfbfc576e, type: 3}
   m_Name: DoctorHealthConfig
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.HealthConfig
-  _maxHealth: 250
+  _maxHealth: 500
   _hitCooldown: 0
   _painkillerHeal: 0
   _bandageHeal: 0

@@ -482,9 +482,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.45
-  m_Height: 2.3
+  m_Height: 1.9
   m_Direction: 1
-  m_Center: {x: 0, y: 1.15, z: 0}
+  m_Center: {x: 0, y: 0.95, z: 0}
 --- !u!114 &3186819823437049542
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -543,6 +543,7 @@ MonoBehaviour:
   _twitchAngle: 12
   _twitchSpeed: 3
   _swingSpeed: 8
+  _staggerTilt: -18
   _deathTilt: -85
   _deathDuration: 0.9
 --- !u!114 &4090698147700547403
@@ -557,12 +558,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eed8313cdf1df7a4b9b3b67813a4c5a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.DoctorBoss
-  _guardedDamageShare: 0.4
-  _behindAngle: 110
-  _reachInterval: {x: 4, y: 6}
-  _reachDuration: 3
-  _openColor: {r: 0.85, g: 0.12, b: 0.08, a: 1}
-  _lamp: {fileID: 0}
+  _staggerDamage: 90
+  _staggerWindow: 1.5
+  _staggerDuration: 1.2
+  _staggerCooldown: 6
+  _rageHealthShare: 0.5
+  _rageMoveSpeed: 1.35
+  _rageAttackSpeed: 1.4
 --- !u!1 &2140129010653810245
 GameObject:
   m_ObjectHideFlags: 0
@@ -1415,6 +1417,73 @@ Transform:
   - {fileID: 6297874136324915238}
   m_Father: {fileID: 5051088974508313883}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4558683456372419229
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1971218656717581008}
+  - component: {fileID: 194996746089317768}
+  - component: {fileID: 2737249353021069069}
+  m_Layer: 0
+  m_Name: Head Hitbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1971218656717581008
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4558683456372419229}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.18, z: 0.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2165036303338655035}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &194996746089317768
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4558683456372419229}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.25
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2737249353021069069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4558683456372419229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6701b302bef401d4b9fd2ada5c4fd39f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.WeakSpot
+  _damageMultiplier: 2
 --- !u!1 &4843465670751743221
 GameObject:
   m_ObjectHideFlags: 0
@@ -1634,6 +1703,7 @@ Transform:
   - {fileID: 3991551712535617227}
   - {fileID: 2998480398544301507}
   - {fileID: 3691229449174541460}
+  - {fileID: 1971218656717581008}
   m_Father: {fileID: 1477284797170864792}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5483367008329374895
