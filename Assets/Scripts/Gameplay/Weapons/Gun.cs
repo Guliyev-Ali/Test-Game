@@ -15,8 +15,8 @@ namespace TestGame.Gameplay
         [SerializeField] private PlayerInputReader _input;
         [Tooltip("Shots go from this transform's position along its forward axis. Usually the player camera.")]
         [SerializeField] private Transform _aim;
-        [Tooltip("Where ammo boxes are counted until the slot inventory exists. Optional.")]
-        [SerializeField] private CollectedItems _items;
+        [Tooltip("Where ammo boxes are kept. Optional.")]
+        [SerializeField] private Inventory _items;
 
         private int _inMagazine;
         private int _looseReserve;

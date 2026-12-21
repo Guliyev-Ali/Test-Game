@@ -20,6 +20,8 @@ namespace TestGame.Gameplay
         private InputAction _flashlight;
         private InputAction _attack;
         private InputAction _reload;
+        private InputAction _previous;
+        private InputAction _next;
 
         public Vector2 Move => Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
         public Vector2 Look => _look.ReadValue<Vector2>();
@@ -35,6 +37,38 @@ namespace TestGame.Gameplay
         public bool WasAttackPressed => _attack.WasPressedThisFrame();
         public bool WasReloadPressed => _reload.WasPressedThisFrame();
 
+        /// <summary>
+        /// Inventory slot 0-5 whose number key (1-6) was pressed this frame, or -1. Read from the keyboard directly
+        /// until the action map has slot actions.
+        /// </summary>
+        public int SlotKeyPressed
+        {
+            get
+            {
+                Keyboard keyboard = Keyboard.current;
+                if (keyboard == null || !_map.enabled)
+                    return -1;
+
+                for (int i = 0; i < SlotKeys.Length; i++)
+                {
+                    if (keyboard[SlotKeys[i]].wasPressedThisFrame)
+                        return i;
+                }
+
+                return -1;
+            }
+        }
+
+        // Previous / Next are bound to 1 / 2 on the keyboard as well; there the number keys pick slots instead.
+        public bool WasPreviousSlotPressed => WasPressedOnGamepad(_previous);
+        public bool WasNextSlotPressed => WasPressedOnGamepad(_next);
+
+        private static readonly Key[] SlotKeys =
+            { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6 };
+
+        private static bool WasPressedOnGamepad(InputAction action) =>
+            action.WasPressedThisFrame() && action.activeControl?.device is Gamepad;
+
         private void Awake()
         {
             _map = _actions.FindActionMap(PlayerMapName, throwIfNotFound: true);
@@ -47,6 +81,8 @@ namespace TestGame.Gameplay
             _flashlight = _map.FindAction("Flashlight", throwIfNotFound: true);
             _attack = _map.FindAction("Attack", throwIfNotFound: true);
             _reload = _map.FindAction("Reload", throwIfNotFound: true);
+            _previous = _map.FindAction("Previous", throwIfNotFound: true);
+            _next = _map.FindAction("Next", throwIfNotFound: true);
         }
 
         private void OnEnable() => _map.Enable();
