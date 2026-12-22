@@ -108,6 +108,20 @@ Core  ←  Gameplay
   - `CurrentLevelScene`, `IsLoading`, события `LevelLoadStarted(string)` и `LevelLoaded(string)` (оба передают имя сцены).
 - Для `A-03` и `B-03`: рестарт после смерти — `GameBootstrap.Instance.RestartLevel()`; UI подписывается на события в `OnEnable` и отписывается в `OnDisable`. `Main.unity` остаётся сценой входа в Build Settings (индекс 0).
 
+### События для UI (`Core/Contracts/GameEvents.cs`)
+
+Подписка — в `OnEnable`, отписка — в `OnDisable`; статические события сбрасываются в `Reset()` при старте Play Mode. Снимки состояния передаются структурами (`HealthChangedEvent`, `StaminaChangedEvent`, `AmmoChangedEvent`, `FlashlightBatteryChangedEvent`, `InventoryChangedEvent`, `InteractionPromptChangedEvent`), простые флаги и индексы — через `Action<T>`.
+
+| Событие | Payload | Кто поднимает | Когда |
+|---------|---------|---------------|-------|
+| `InventoryOpenChanged` | `bool` (открыто) | Gameplay (`Inventory`) | Окно инвентаря открылось или закрылось по `I` / `Tab` / `Esc` либо при смерти; UI только показывает или прячет окно |
+| `InventoryCloseRequested` | нет | UI (необязательно) | Нажата кнопка закрытия в окне инвентаря; Gameplay закрывает инвентарь штатным путём |
+| `InventorySlotUseRequested` | `int` (индекс 0–5) | UI | Клик по ячейке инвентаря; Gameplay проверяет индекс и вызывает `Inventory.UseSlot(i)`, результат приходит в `InventoryChanged` |
+| `AimingChanged` | `bool` (прицеливание) | Gameplay (`WeaponAim`) | Начало или конец прицеливания (ПКМ / LT); UI скрывает или возвращает прицел в центре |
+| `DemoEnded` | нет | Gameplay (`DemoEnding`) | Начало финального затемнения после плёнки; UI рисует экран «To be continued» |
+
+Методы-подъёмники: `RaiseInventoryOpenChanged(bool)`, `RaiseInventoryCloseRequested()`, `RaiseInventorySlotUseRequested(int)`, `RaiseAimingChanged(bool)`, `RaiseDemoEnded()`.
+
 ## 5. Сцены и префабы
 
 - **Prefab-first:** каждая фича собирается как префаб в `Assets/Prefabs/...` и подключается в сцену. Так несколько человек могут работать параллельно и не конфликтовать в `Main.unity`.

@@ -17,6 +17,21 @@ namespace TestGame.Core
         public static event Action<InventoryChangedEvent> InventoryChanged;
         public static event Action<InteractionPromptChangedEvent> InteractionPromptChanged;
 
+        /// <summary>Raised by gameplay when the inventory window opens (true) or closes (false).</summary>
+        public static event Action<bool> InventoryOpenChanged;
+
+        /// <summary>Raised by UI when the player asks to close the inventory (optional close button).</summary>
+        public static event Action InventoryCloseRequested;
+
+        /// <summary>Raised by UI when a slot is clicked. Payload is a zero-based slot index (0-5).</summary>
+        public static event Action<int> InventorySlotUseRequested;
+
+        /// <summary>Raised by gameplay when aiming starts (true) or stops (false).</summary>
+        public static event Action<bool> AimingChanged;
+
+        /// <summary>Raised once when the demo ending starts; the UI shows the final screen.</summary>
+        public static event Action DemoEnded;
+
         public static void RaiseHealthChanged(HealthChangedEvent value) => HealthChanged?.Invoke(value);
 
         public static void RaiseStaminaChanged(StaminaChangedEvent value) => StaminaChanged?.Invoke(value);
@@ -31,6 +46,17 @@ namespace TestGame.Core
         public static void RaiseInteractionPromptChanged(InteractionPromptChangedEvent value) =>
             InteractionPromptChanged?.Invoke(value);
 
+        public static void RaiseInventoryOpenChanged(bool isOpen) => InventoryOpenChanged?.Invoke(isOpen);
+
+        public static void RaiseInventoryCloseRequested() => InventoryCloseRequested?.Invoke();
+
+        public static void RaiseInventorySlotUseRequested(int slotIndex) =>
+            InventorySlotUseRequested?.Invoke(slotIndex);
+
+        public static void RaiseAimingChanged(bool isAiming) => AimingChanged?.Invoke(isAiming);
+
+        public static void RaiseDemoEnded() => DemoEnded?.Invoke();
+
         // Clears stale subscribers when the editor skips domain reload between Play Mode sessions.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
@@ -41,6 +67,11 @@ namespace TestGame.Core
             FlashlightBatteryChanged = null;
             InventoryChanged = null;
             InteractionPromptChanged = null;
+            InventoryOpenChanged = null;
+            InventoryCloseRequested = null;
+            InventorySlotUseRequested = null;
+            AimingChanged = null;
+            DemoEnded = null;
         }
     }
 }
