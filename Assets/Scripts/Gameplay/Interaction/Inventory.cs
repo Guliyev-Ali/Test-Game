@@ -84,16 +84,32 @@ namespace TestGame.Gameplay
         {
             if (_health != null)
                 _health.Died += OnDied;
+            GameEvents.InventorySlotUseRequested += OnSlotUseRequested;
+            GameEvents.InventoryCloseRequested += OnCloseRequested;
         }
 
         private void OnDisable()
         {
             if (_health != null)
                 _health.Died -= OnDied;
+            GameEvents.InventorySlotUseRequested -= OnSlotUseRequested;
+            GameEvents.InventoryCloseRequested -= OnCloseRequested;
             SetOpen(false);
         }
 
         private void OnDied(Health health) => SetOpen(false);
+
+        // The UI window asks; items are only used from the open window of a living player.
+        private void OnSlotUseRequested(int index)
+        {
+            if (!IsOpen || index < 0 || index >= SlotCount)
+                return;
+
+            Select(index);
+            UseSlot(index);
+        }
+
+        private void OnCloseRequested() => SetOpen(false);
 
         private void Awake()
         {
@@ -270,6 +286,7 @@ namespace TestGame.Gameplay
             }
 
             OpenChanged?.Invoke(this);
+            GameEvents.RaiseInventoryOpenChanged(open);
         }
 
         /// <summary>Selects a slot, or nothing with -1.</summary>
