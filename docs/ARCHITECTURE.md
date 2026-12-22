@@ -155,9 +155,10 @@ Core  ←  Gameplay
 ## 8. Защита границ
 
 - **CODEOWNERS** (`.github/CODEOWNERS`) — автоматически запрашивает ревью у владельца зоны, если PR меняет файлы этой зоны.
-- **Ruleset `main-protection`** — `Required approvals: 0` и обязательные проверки `architecture-guard`, `zone-guard`: PR только в своей зоне можно мержить самому; если PR задел чужую зону, его не даст смержить красный `zone-guard` до Approve владельца зоны. Галочка «Require review from Code Owners» не включается: у зоны один владелец, а GitHub не позволяет апрувить собственный PR.
+- **Ruleset `main-protection`** — `Required approvals: 0` и обязательные проверки `architecture-guard`, `asset-guard`, `zone-guard`: PR только в своей зоне можно мержить самому; если PR задел чужую зону, его не даст смержить красный `zone-guard` до Approve владельца зоны. Галочка «Require review from Code Owners» не включается: у зоны один владелец, а GitHub не позволяет апрувить собственный PR.
 - **asmdef** — компилятор не даёт `Gameplay`/`Core` ссылаться на `UI` и `UnityEngine.UI`, а `UI` — на `Gameplay`.
 - **CI `Zone guard`** (`.github/workflows/zone-guard.yml`):
   - `architecture-guard` — запускает `.github/scripts/check_architecture.py`: проверяет ссылки в asmdef и запрещённые `using`/упоминания неймспейсов в коде;
+  - `asset-guard` — запускает `.github/scripts/check_assets.py`: проверяет, что у каждого файла и папки в `Assets/` есть `.meta`, GUID в `.meta` валидны и уникальны, а временных файлов в `Assets/` нет (`.gitkeep` — исключение, Unity его не импортирует);
   - `zone-guard` — проверяет, что PR, затронувший чужую зону, имеет апрув (`APPROVED`) от владельца этой зоны; если владелец позже запросил изменения или его апрув снят — проверка падает.
-- Локально перед PR: `python .github/scripts/check_architecture.py`.
+- Локально перед PR: `python .github/scripts/check_architecture.py` и `python .github/scripts/check_assets.py`.
