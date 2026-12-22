@@ -21,6 +21,16 @@ jobs:
       - name: Check module boundaries
         run: python3 .github/scripts/check_architecture.py
 
+  asset-guard:
+    name: asset-guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check assets, .meta files and GUIDs
+        run: python3 .github/scripts/check_assets.py
+
   zone-guard:
     name: zone-guard
     runs-on: ubuntu-latest

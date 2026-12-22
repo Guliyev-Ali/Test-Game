@@ -35,6 +35,7 @@
 - [ ] `.meta` файлы в коммите, ассеты не перемещались вне Unity
 - [ ] Новые бинарные ассеты идут через Git LFS, больших/лишних файлов нет
 - [ ] `python .github/scripts/check_architecture.py` проходит (CI `architecture-guard` зелёный)
+- [ ] `python .github/scripts/check_assets.py` проходит (CI `asset-guard` зелёный)
 - [ ] Если затронута чужая зона — получен апрув её владельца (CI `zone-guard` зелёный)
 - [ ] Документация обновлена (при необходимости `docs/DECISIONS.md`)
 
