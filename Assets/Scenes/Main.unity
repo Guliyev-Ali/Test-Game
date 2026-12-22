@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efb31f4f569c354499ecb047e23d7ef4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TestGame.Core::TestGame.Core.GameBootstrap
-  _initialLevelScene: 
+  _initialLevelScene: HospitalCorridor
 --- !u!4 &150991052
 Transform:
   m_ObjectHideFlags: 0
