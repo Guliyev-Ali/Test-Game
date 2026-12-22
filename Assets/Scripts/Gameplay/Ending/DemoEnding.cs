@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using TestGame.Core;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -22,7 +23,8 @@ namespace TestGame.Gameplay
         [SerializeField, Min(0f)] private float _fallbackTapeLength = 6f;
         [SerializeField, Min(0.1f)] private float _fadeDuration = 2.5f;
         [SerializeField] private string _message = "To be continued";
-        [Tooltip("Draw a plain black screen with the message until zone B's end screen exists.")]
+        [Tooltip("Draw a plain black screen with the message until zone B's end screen exists. " +
+                 "It is skipped anyway when a root Canvas named \"HUD\" is in the scene.")]
         [SerializeField] private bool _drawPlaceholderScreen = true;
         [SerializeField] private string _playerTag = "Player";
 
@@ -86,6 +88,9 @@ namespace TestGame.Gameplay
             yield return new WaitForSeconds(length);
 
             StopPlayer();
+            if (IsHudPresent())
+                _drawPlaceholderScreen = false;
+            GameEvents.RaiseDemoEnded();
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / _fadeDuration)
             {
                 _fade = t;
@@ -134,6 +139,18 @@ namespace TestGame.Gameplay
                 input.enabled = false;
             foreach (Gun gun in player.GetComponentsInChildren<Gun>())
                 gun.enabled = false;
+        }
+
+        // Same name convention as the health overlay: zone B's HUD canvas draws the real end screen.
+        private static bool IsHudPresent()
+        {
+            foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude))
+            {
+                if (canvas.isRootCanvas && canvas.name.IndexOf("HUD", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            }
+
+            return false;
         }
 
         private void OnGUI()

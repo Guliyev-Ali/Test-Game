@@ -22,6 +22,9 @@ namespace TestGame.Gameplay
         private InputAction _reload;
         private InputAction _previous;
         private InputAction _next;
+        private InputAction _inventory;
+        private InputAction _aim;
+        private readonly InputAction[] _slots = new InputAction[SlotCount];
 
         public Vector2 Move => Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
         public Vector2 Look => _look.ReadValue<Vector2>();
@@ -37,31 +40,18 @@ namespace TestGame.Gameplay
         public bool WasAttackPressed => _attack.WasPressedThisFrame();
         public bool IsAttackHeld => _attack.IsPressed();
 
-        /// <summary>
-        /// Right mouse button or the gamepad's left trigger: aim down the sights. Read from the devices directly
-        /// until the action map has an Aim action.
-        /// </summary>
-        public bool IsAimHeld =>
-            _map.enabled
-            && ((Mouse.current != null && Mouse.current.rightButton.isPressed)
-                || (Gamepad.current != null && Gamepad.current.leftTrigger.isPressed));
+        /// <summary>Aim action (right mouse button or the gamepad's left trigger): aim down the sights.</summary>
+        public bool IsAimHeld => _aim.IsPressed();
         public bool WasReloadPressed => _reload.WasPressedThisFrame();
 
-        /// <summary>
-        /// Inventory slot 0-5 whose number key (1-6) was pressed this frame, or -1. Read from the keyboard directly
-        /// until the action map has slot actions.
-        /// </summary>
+        /// <summary>Inventory slot 0-5 whose Slot1-Slot6 action (keys 1-6) was pressed this frame, or -1.</summary>
         public int SlotKeyPressed
         {
             get
             {
-                Keyboard keyboard = Keyboard.current;
-                if (keyboard == null || !_map.enabled)
-                    return -1;
-
-                for (int i = 0; i < SlotKeys.Length; i++)
+                for (int i = 0; i < _slots.Length; i++)
                 {
-                    if (keyboard[SlotKeys[i]].wasPressedThisFrame)
+                    if (_slots[i].WasPressedThisFrame())
                         return i;
                 }
 
@@ -69,25 +59,21 @@ namespace TestGame.Gameplay
             }
         }
 
-        /// <summary>I or Tab: open or close the inventory. Read from the keyboard until the action map has it.</summary>
-        public bool WasInventoryPressed
-        {
-            get
-            {
-                Keyboard keyboard = Keyboard.current;
-                return keyboard != null && (keyboard.iKey.wasPressedThisFrame || keyboard.tabKey.wasPressedThisFrame);
-            }
-        }
+        /// <summary>Inventory action (I or Tab): open or close the inventory.</summary>
+        public bool WasInventoryPressed => _inventory.WasPressedThisFrame();
 
-        /// <summary>Esc: close an open window such as the inventory.</summary>
-        public bool WasClosePressed => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+        /// <summary>
+        /// Esc: close an open window such as the inventory. The action map has no close action yet, so the keyboard
+        /// is read directly; like the actions, it stays silent while this reader is off.
+        /// </summary>
+        public bool WasClosePressed =>
+            _map.enabled && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 
         // Previous / Next are bound to 1 / 2 on the keyboard as well; there the number keys pick slots instead.
         public bool WasPreviousSlotPressed => WasPressedOnGamepad(_previous);
         public bool WasNextSlotPressed => WasPressedOnGamepad(_next);
 
-        private static readonly Key[] SlotKeys =
-            { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6 };
+        private const int SlotCount = 6;
 
         private static bool WasPressedOnGamepad(InputAction action) =>
             action.WasPressedThisFrame() && action.activeControl?.device is Gamepad;
@@ -106,6 +92,10 @@ namespace TestGame.Gameplay
             _reload = _map.FindAction("Reload", throwIfNotFound: true);
             _previous = _map.FindAction("Previous", throwIfNotFound: true);
             _next = _map.FindAction("Next", throwIfNotFound: true);
+            _inventory = _map.FindAction("Inventory", throwIfNotFound: true);
+            _aim = _map.FindAction("Aim", throwIfNotFound: true);
+            for (int i = 0; i < _slots.Length; i++)
+                _slots[i] = _map.FindAction("Slot" + (i + 1), throwIfNotFound: true);
         }
 
         private void OnEnable() => _map.Enable();

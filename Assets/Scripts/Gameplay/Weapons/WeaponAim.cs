@@ -1,4 +1,5 @@
 using System;
+using TestGame.Core;
 using UnityEngine;
 
 namespace TestGame.Gameplay
@@ -84,6 +85,7 @@ namespace TestGame.Gameplay
             {
                 _wasAiming = IsAiming;
                 AimingChanged?.Invoke(_wasAiming);
+                GameEvents.RaiseAimingChanged(_wasAiming);
             }
         }
     }
