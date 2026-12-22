@@ -35,6 +35,11 @@
 *.renderTexture text eol=lf
 *.cubemap text eol=lf
 
+# NavMesh data and baked lighting are binary even when stored as .asset.
+# Keep these rules after *.asset text eol=lf so they override it.
+*NavMesh*.asset binary
+LightingData.asset binary
+
 # Git LFS: binary assets
 # Free GitHub LFS quota: 1 GB storage + 1 GB traffic per month.
 # Keep sources small; very large files (raw video, >50 MB source art) store outside git.
