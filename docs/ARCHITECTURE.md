@@ -47,7 +47,7 @@ Assets/
     Gameplay/         персонаж, враги, предметы, интерактивные объекты
     UI/               экраны, HUD, виджеты
   Scenes/
-    Main.unity        главная сцена (build scene)
+    Main.unity        сцена входа: bootstrap (build index 0)
     Levels/           сцены уровней (по одной на уровень/владельца)
     Dev/              личные тестовые сцены разработчиков (не в build)
   Scripts/
@@ -126,7 +126,7 @@ Core  ←  Gameplay
 
 - **Prefab-first:** каждая фича собирается как префаб в `Assets/Prefabs/...` и подключается в сцену. Так несколько человек могут работать параллельно и не конфликтовать в `Main.unity`.
 - **Один владелец на сцену/префаб в моменте.** Не редактируй `Main.unity` или общий префаб одновременно с другим человеком/агентом.
-- `Assets/Scenes/Main.unity` — только точка сборки: камера, окружение, менеджеры, экземпляры префабов. Вся логика — в префабах и скриптах.
+- `Assets/Scenes/Main.unity` — минимальная сцена входа: `Game Bootstrap`, камера, свет и Global Volume. Уровень и UI живут в `Assets/Scenes/Levels/HospitalCorridor.unity` и загружаются bootstrap'ом; сборка и bootstrap описаны в разделе 4 и ADR-0013.
 - Личные тестовые сцены — `Assets/Scenes/Dev/<ник>.unity`, в Build Settings не добавляются.
 - Сцены уровней — `Assets/Scenes/Levels/<level-name>.unity`, у каждой один владелец.
 - Serialization Mode — **Force Text** (уже включено), `.meta` всегда коммитятся вместе с ассетом.
