@@ -27,6 +27,47 @@
 5. Открой проект, дождись импорта и открой сцену `Assets/Scenes/Main.unity`.
 6. Открой OpenCode **в папке репозитория** — он автоматически прочитает [`AGENTS.md`](AGENTS.md).
 
+## Сборка и запуск (Windows)
+
+В Build Settings уже входят две сцены: `Assets/Scenes/Main.unity` (индекс 0, bootstrap) и `Assets/Scenes/Levels/HospitalCorridor.unity` (индекс 1). `Main` загружает уровень через `GameBootstrap`.
+
+**В редакторе:** открой `Assets/Scenes/Main.unity`, затем **File → Build Profiles** (или Build Settings) → платформа **Windows** (x64) → **Build**. Папку для сборки выбирай вне репозитория, например `%TEMP%\TestGameWinBuild`.
+
+**Из командной строки** (нужна активная лицензия Unity — запусти Unity Hub и войди):
+
+```powershell
+$unity = "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe"
+& $unity -batchmode -quit -projectPath "C:\path\to\Test-Game" `
+  -buildWindows64Player "$env:TEMP\TestGameWinBuild\TestGame.exe" `
+  -logFile "$env:TEMP\testgame-build.log"
+```
+
+Успешная сборка: код возврата `0` и строка `Build Finished, Result: Success.` в логе сборки. Запусти `TestGame.exe` из папки сборки.
+
+Лог игрока: `%USERPROFILE%\AppData\LocalLow\TestGame\Test-Game\Player.log` (или путь, указанный в `-logFile`).
+
+## Управление
+
+Основное управление — клавиатура и мышь. В `Assets/InputSystem_Actions.inputactions` есть частичные привязки для геймпада (движение, камера, взаимодействие, прицеливание/выстрел, прыжок, закрытие окна); полная поддержка геймпада — вне MVP.
+
+| Действие | Клавиша / кнопка |
+|----------|------------------|
+| Движение | WASD / стрелки |
+| Камера | мышь |
+| Бег | Left Shift |
+| Присесть (удерживать) | C |
+| Прыжок | Space |
+| Взаимодействие (взять, открыть, сохраниться) | E |
+| Инвентарь | I / Tab; закрыть — Esc / B на геймпаде |
+| Слот инвентаря | 1–6 (выбор и использование предмета) или клик по слоту в окне |
+| Прицеливание | правая кнопка мыши |
+| Выстрел | левая кнопка мыши |
+| Перезарядка | R |
+| Фонарь | F |
+| Пауза | Esc |
+
+**Сохранение:** чекпоинт у рации хранится в памяти на время запуска игры. После смерти или рестарта уровня состояние восстанавливается; после полного выхода из игры сохранение не сохраняется (в демо это ограничение).
+
 ## Как мы работаем
 
 - `main` защищён: напрямую пушить нельзя. Любая работа — отдельная ветка → Pull Request → ревью → merge.
@@ -34,6 +75,7 @@
 - Архитектура и зоны ответственности: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - Принятые решения (ADR): [`docs/DECISIONS.md`](docs/DECISIONS.md).
 - Задачи для ИИ-агентов: [`docs/TASKS.md`](docs/TASKS.md). Статусы и галочки там не ведём — распределяем на созвонах.
+- Чек-лист финальной приёмки демо (для агентов): [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
 
 ## Структура проекта
 
