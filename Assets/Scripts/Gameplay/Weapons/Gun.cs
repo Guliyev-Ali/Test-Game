@@ -35,6 +35,9 @@ namespace TestGame.Gameplay
         public event Action<Gun> ReloadStarted;
         public event Action<Gun> ReloadFinished;
 
+        /// <summary>Raised when a reload is cut short: the weapon was put away or the player died.</summary>
+        public event Action<Gun> ReloadCanceled;
+
         public WeaponConfig Config => _config;
         public int InMagazine => _inMagazine;
         public int Reserve => _looseReserve + Boxes * _config.RoundsPerBox;
@@ -76,7 +79,7 @@ namespace TestGame.Gameplay
             if (_items != null)
                 _items.Changed -= OnItemsChanged;
 
-            IsReloading = false;
+            CancelReload();
         }
 
         // Start, not Awake: HUD listeners subscribe in their OnEnable.
@@ -151,10 +154,19 @@ namespace TestGame.Gameplay
         /// <summary>Puts back saved ammo, for loading a checkpoint.</summary>
         internal void Restore(int inMagazine, int looseReserve)
         {
-            IsReloading = false;
+            CancelReload();
             _inMagazine = Mathf.Clamp(inMagazine, 0, _config.MagazineSize);
             _looseReserve = Mathf.Max(0, looseReserve);
             Report();
+        }
+
+        private void CancelReload()
+        {
+            if (!IsReloading)
+                return;
+
+            IsReloading = false;
+            ReloadCanceled?.Invoke(this);
         }
 
         private void FinishReload()
