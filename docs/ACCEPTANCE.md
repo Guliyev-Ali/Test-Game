@@ -29,7 +29,7 @@
 **Зона B (toggi36):**
 
 - [x] PR #68 (`art/hospital-props`) и #72 (`art/player-audio-surfaces`) смержены решением владельца (`6dea5f1`, `f02b56d`).
-- [ ] `CREDITS.md` соответствует реально лежащим в репозитории ассетам: в нём нет новых ассетов из #68/#72 (модель игрока, текстуры больницы, пропсы, `Sfx_Smg_*`, `Sfx_Doctor_Scream`), в таблице `Third-party assets` остаётся заглушка `—`, а дождь и шаги остаются в «Original project assets» без подтверждённого источника/лицензии.
+- [x] `CREDITS.md` соответствует репозиторию: все ассеты — собственные ассеты проекта, сторонних материалов, авторов и внешних лицензий нет, таблица `Third-party assets` убрана, `LICENSE-ASSETS` и README это подтверждают (PR `art/final-pass`).
 - [x] Новые текстуры, модель игрока (`Player_Arms`/`Player_Body`), звуки P9/SMG и scream импортированы, подключены в сцене/оверрайдах, файлы лежат через Git LFS — PR #72, визуально проверено в билде `68957c0`.
 - [x] Звук `Sfx_Doctor_Scream` подключён в сцене (`ScareTrigger_Corridor`), клипы `GunAudio` назначены — PR #72/#75.
 - [ ] `ScareTrigger_ArenaEntry._lightsAfter` = `Off` (1): по `docs/GDD.md:132` вторая пугалка гасит свет, сейчас `0` (`Restore`) в `main` (`68957c0`).
@@ -55,7 +55,7 @@ python .github/scripts/check_assets.py
 - [ ] `check_architecture.py` — `Architecture guard passed`.
 - [ ] `check_assets.py` — `Asset guard passed`, количество ассетов и `.meta` совпадает, GUID уникальны.
 - [ ] `git lfs ls-files`: все бинарные файлы отмечены `*` (не `-`); для новых `.png`, `.fbx`, `.wav` и т.п. `git check-attr filter -- <path>` возвращает `filter: lfs`.
-- [ ] В `Assets/Art`, `Assets/Audio`, `Assets/Prefabs` нет файлов без записи в `CREDITS.md`, если они сторонние; в `CREDITS.md` нет пустой строки-заглушки `—`.
+- [x] В `Assets/Art`, `Assets/Audio`, `Assets/Prefabs` нет сторонних файлов: все ассеты собственные, `AssetOrigin` из `.meta` удалён, в `CREDITS.md` нет заглушек и внешних записей.
 - [ ] `ProjectSettings/EditorBuildSettings.asset`: `Assets/Scenes/Main.unity` (индекс 0) и `Assets/Scenes/Levels/HospitalCorridor.unity` (индекс 1), других сцен нет.
 - [ ] `Assets/Scenes/Main.unity`: корни `Game Bootstrap`, `Main Camera`, `Directional Light`, `Global Volume`; `Game Bootstrap` указывает на `HospitalCorridor`.
 - [ ] `HospitalCorridor.unity`: корни `Player`, `HUD`, `Environment`, `Doctor`, `BossEncounter_Arena`, `SaveRadio`, `TapeRecorder` и т.д. на месте; в иерархии и консоли редактора нет `Missing (Mono Script)` и отсутствующих префабов.
