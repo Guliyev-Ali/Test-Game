@@ -135,6 +135,9 @@ namespace TestGame.Gameplay
             if (player == null)
                 return;
 
+            // Close the inventory first: closing turns the player's parts back on, and the guns go off below.
+            if (player.TryGetComponent(out Inventory inventory))
+                inventory.SetOpen(false);
             if (player.TryGetComponent(out PlayerInputReader input))
                 input.enabled = false;
             foreach (Gun gun in player.GetComponentsInChildren<Gun>())

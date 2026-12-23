@@ -87,7 +87,8 @@ namespace TestGame.Gameplay
             if (IsReloading && Time.time >= _reloadEndTime)
                 FinishReload();
 
-            if (_input != null)
+            // Nothing starts in the pause menu.
+            if (_input != null && Time.timeScale > 0f)
             {
                 if (_input.WasReloadPressed)
                     StartReload();

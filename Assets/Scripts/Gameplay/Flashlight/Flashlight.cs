@@ -47,7 +47,8 @@ namespace TestGame.Gameplay
 
         private void Update()
         {
-            if (_input != null && _input.WasFlashlightPressed)
+            // The switch does nothing in the pause menu.
+            if (_input != null && Time.timeScale > 0f && _input.WasFlashlightPressed)
                 SetOn(!IsOn);
 
             if (IsOn)
