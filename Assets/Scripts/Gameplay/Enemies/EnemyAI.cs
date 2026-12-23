@@ -131,6 +131,9 @@ namespace TestGame.Gameplay
 
         private void Start()
         {
+            // The agent is off in the prefab: while a level loads it would be created before the level's NavMesh.
+            _agent.enabled = true;
+
             if (_target == null)
             {
                 GameObject player = GameObject.FindWithTag("Player");

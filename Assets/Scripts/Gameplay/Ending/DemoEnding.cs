@@ -85,12 +85,29 @@ namespace TestGame.Gameplay
             }
 
             TapeStarted?.Invoke(this);
-            yield return new WaitForSeconds(length);
+
+            // The pause menu stops the game time but not the sound: hold the tape until the game goes on.
+            bool held = false;
+            for (float t = 0f; t < length; t += Time.deltaTime)
+            {
+                bool paused = Time.timeScale == 0f;
+                if (_tape != null && paused != held)
+                {
+                    if (paused)
+                        _tape.Pause();
+                    else
+                        _tape.UnPause();
+                }
+
+                held = paused;
+                yield return null;
+            }
 
             StopPlayer();
             if (IsHudPresent())
                 _drawPlaceholderScreen = false;
             GameEvents.RaiseDemoEnded();
+            Checkpoint.Clear(); // Restart on the end screen begins a new game, not the last save.
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / _fadeDuration)
             {
                 _fade = t;

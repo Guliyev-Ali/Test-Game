@@ -29,7 +29,9 @@ namespace TestGame.Gameplay
 
         public readonly HashSet<string> PickedUp = new();
         public readonly HashSet<string> UnlockedDoors = new();
-        public readonly HashSet<string> OpenDoors = new();
+
+        /// <summary>Open doors and the angle each one was opened to.</summary>
+        public readonly Dictionary<string, float> OpenDoors = new();
         public readonly HashSet<string> FiredScares = new();
         public readonly HashSet<string> DeadEnemies = new();
         public readonly HashSet<string> HeardRadios = new();
