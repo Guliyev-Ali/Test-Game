@@ -11,24 +11,29 @@
 
 ## 0. Предусловия: хвосты A и B закрыты
 
-Известные на 2026-12-23 хвосты (ревью `20650130`). Без них приёмку не начинать.
+Состояние на 2026-12-23 после PR #73 (`2961278`) и аудита Windows-билда из `2961278` (полный список — в #24, комментарий `20661881`). Без закрытия оставшихся пунктов приёмку не начинать.
 
 **Зона A (Fransizko):**
 
-- [ ] `PlayerInputReader.WasClosePressed` читает action `Close` (Esc + `<Gamepad>/buttonEast`), а не `Keyboard.current.escapeKey`; геймпадный B закрывает инвентарь.
-- [ ] `Inventory` закрывается по `GameEvents.DemoEnded`: `IsOpen == false`, приходит `InventoryOpenChanged(false)`, `_disableWhileOpen` не остаются выключенными.
-- [ ] На паузе (`Time.timeScale == 0`, курсор свободен) не срабатывают F (фонарь), R (старт перезарядки), слоты 1–6 и применение предметов; после снятия паузы всё работает.
-- [ ] Звук выстрела/перезарядки P9 и SMG-9 и звук дверей подключён (`Fired`, `ReloadStarted`, `ReloadFinished`, `InteractableDoor`), без дублирующих хуков в UI.
-- [ ] Ошибки Input System при повторном Play Mode (`Map index out of range`, `InputActionState` NRE) не воспроизводятся.
-- [ ] `NavMeshAgent` Доктора не пишет `Failed to create agent because there is no valid NavMesh` при загрузке уровня.
+- [x] `PlayerInputReader.WasClosePressed` читает action `Close` (Esc + `<Gamepad>/buttonEast`); Esc закрывает инвентарь без открытия паузы — PR #73, проверено в билде `2961278`.
+- [x] `Inventory` закрывается при финале: `DemoEnding.StopPlayer()` закрывает инвентарь до `RaiseDemoEnded` — PR #73.
+- [x] На паузе (`Time.timeScale == 0`) не срабатывают F, R, слоты 1–6 и прыжок — PR #73; F и прыжок проверены в билде `2961278`, R и слоты — по коду.
+- [x] `PauseMenuView` не конфликтует с action `Close` — Esc при открытом инвентаре закрывает его без паузы (проверено в билде `2961278`).
+- [x] Код звука оружия и дверей в `main` (`GunAudio`, `DoorAudio`), клипы дверей назначены — PR #73.
+- [ ] При открытом инвентаре (`I`/`Tab`) не работают F и R: сейчас F переключает фонарь (`Player.prefab`: `_pauseWhileOpen: 0`, `Flashlight` нет в `_disableWhileOpen`; `Flashlight.cs:51`), а R запускает перезарядку (`Gun.cs:88-99` смотрит только на `Time.timeScale`). В билде `2961278` F подтверждён: `LIGHT 96%` → `LIGHT OFF`.
+- [ ] Ошибки Input System при повторном Play Mode (`Map index out of range`, `InputActionState` NRE) не воспроизводятся (Domain Reload отключён).
+- [ ] `NavMeshAgent` Доктора не пишет `Failed to create agent because there is no valid NavMesh` при загрузке уровня — в билде `2961278` предупреждение осталось.
+- [ ] Остальные дефекты зоны A из #24 `20661881` закрыты или явно перенесены вне MVP: `Heartbeat` на `DemoEnded`, `DemoEnding.Play`, `Checkpoint` (`BossEncounter`, рестарт с финала), `InteractableDoor.Restore`, `supply_case`, мелочи (`PlayerDeath`/`Flashlight`, `PlayerLook`, буфер `PlayerInteraction`).
 
 **Зона B (toggi36):**
 
-- [ ] PR #68 (`art/hospital-props`) смержен или закрыт решением владельца; вопрос лицензии Asset Store решён.
+- [ ] PR #68 (`art/hospital-props`) и #72 (`art/player-audio-surfaces`) смержены или закрыты решением владельца; вопрос лицензии Asset Store решён.
 - [ ] `CREDITS.md` соответствует реально лежащим в репозитории ассетам; дождь и шаги имеют подтверждённый источник и лицензию (или заменены); таблица `Third-party assets` заполнена.
 - [ ] Новые текстуры, модель игрока (`Player_Arms`/`Player_Body`), звуки P9/SMG и scream импортированы, подключены в сцене/оверрайдах, файлы лежат через Git LFS.
+- [ ] В `Player.prefab`/overrides у `GunAudio` на `Pistol` и `SMG` назначены `_shot`, `_reload` (и при желании `_dryFire`): сейчас поля пустые, оружие молчит.
+- [ ] `ScareTrigger_ArenaEntry._lightsAfter` = `Off` (1): по `docs/GDD.md:132` вторая пугалка гасит свет, сейчас `0` (`Restore`) в `main` и в PR #68/#72.
 - [ ] `NavMesh` перезапечён после изменения геометрии/коллайдеров (коляска, мебель).
-- [ ] `PauseMenuView` не конфликтует с action `Close` (если Esc/B должен работать через общий action).
+- [ ] `supply_case` (`ItemPickup_Supply_Lobby`/`ItemPickup_Supply_Ward`) убран/заменён в сцене или получает применение в зоне A (см. #24 `20661881`).
 
 ## 1. Заморозка состояния и статические проверки
 
@@ -148,8 +153,8 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 ### 4.8 Пугалки
 
 - [ ] `ScareTrigger_Corridor`: первая пугалка (мигает свет, силуэт в конце коридора), срабатывает один раз.
-- [ ] `ScareTrigger_Ward` и `ScareTrigger_ArenaEntry` (вторая пугалка — гаснет свет) срабатывают по входу и не повторяются после рестарта/возврата.
-- [ ] Звуки `Sfx_Scare_Boom`/`Sfx_Scare_Screamer` играют в нужный момент; свет возвращается в корректное состояние, игра не застревает в темноте/вспышке.
+- [ ] `ScareTrigger_ArenaEntry` (вторая пугалка — гаснет свет) срабатывает по входу и не повторяется после рестарта/возврата.
+- [ ] Звуки `Sfx_Scare_Boom`/`Sfx_Scare_Screamer` играют в нужный момент; свет приходит в задуманное состояние (после `ScareTrigger_Corridor` — как до пугалки, на арене — выключен), мигание не застревает.
 
 ### 4.9 Доктор и бой
 
