@@ -1,3 +1,4 @@
+using System;
 using TestGame.Core;
 using UnityEngine;
 
@@ -24,6 +25,12 @@ namespace TestGame.Gameplay
 
         private bool _moving;
 
+        /// <summary>Raised when the door starts to open or close; <see cref="IsOpen"/> says which.</summary>
+        public event Action<InteractableDoor> MoveStarted;
+
+        /// <summary>Raised when the door has finished opening or closing.</summary>
+        public event Action<InteractableDoor> MoveFinished;
+
         // Without a known interactor a locked door can only say that it is locked.
         public string InteractionPrompt => _moving ? string.Empty
             : _locked ? LockedPrompt
@@ -39,7 +46,7 @@ namespace TestGame.Gameplay
         }
 
         internal bool IsLocked => _locked;
-        internal bool IsOpen => _open;
+        public bool IsOpen => _open;
 
         /// <summary>Puts the door into a saved state at once, for loading a checkpoint.</summary>
         internal void Restore(bool locked, bool open)
@@ -73,6 +80,7 @@ namespace TestGame.Gameplay
             // The panel extends along local +X. Swing away from the player.
             float side = transform.InverseTransformPoint(interactor.transform.position).z;
             _goal = _open ? _closed * Quaternion.Euler(0f, side > 0f ? 90f : -90f, 0f) : _closed;
+            MoveStarted?.Invoke(this);
         }
 
         private void Update()
@@ -91,6 +99,8 @@ namespace TestGame.Gameplay
 
             _moving = next != _goal;
             _hinge.localRotation = _moving ? next : _goal;
+            if (!_moving)
+                MoveFinished?.Invoke(this);
         }
     }
 }

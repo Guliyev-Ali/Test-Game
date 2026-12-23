@@ -228,6 +228,7 @@ GameObject:
   - component: {fileID: 4314769290568662161}
   - component: {fileID: 2467639660870762754}
   - component: {fileID: 8323956109686162696}
+  - component: {fileID: 6833580713222922839}
   m_Layer: 0
   m_Name: Pistol
   m_TagString: Untagged
@@ -286,6 +287,28 @@ MonoBehaviour:
   _input: {fileID: 1210522772144670286}
   _aim: {fileID: 9099397180432585256}
   _items: {fileID: 194421384320563981}
+--- !u!114 &6833580713222922839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1509367964227784170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77d8307ef9f525d4aa8f8568d60a7e19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.GunAudio
+  _shot: {fileID: 0}
+  _dryFire: {fileID: 0}
+  _reload: {fileID: 0}
+  _shotVolume: 0.9
+  _dryFireVolume: 0.6
+  _reloadVolume: 0.7
+  _fitReloadTime: 1
+  _reloadPitchLimits: {x: 0.75, y: 1.35}
+  _shotSource: {fileID: 0}
+  _reloadSource: {fileID: 0}
 --- !u!1 &1633740190303977062
 GameObject:
   m_ObjectHideFlags: 0
@@ -2130,6 +2153,7 @@ GameObject:
   - component: {fileID: 5965550490092640964}
   - component: {fileID: 3520210822408076755}
   - component: {fileID: 679734187343391351}
+  - component: {fileID: 5622724792159632877}
   m_Layer: 0
   m_Name: SMG
   m_TagString: Untagged
@@ -2188,6 +2212,28 @@ MonoBehaviour:
   _aimRecoilShare: 0.5
   _reloadOffset: {x: 0.02, y: -0.12, z: -0.03}
   _reloadTilt: {x: 25, y: 0, z: 35}
+--- !u!114 &5622724792159632877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6032313225512754825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77d8307ef9f525d4aa8f8568d60a7e19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.GunAudio
+  _shot: {fileID: 0}
+  _dryFire: {fileID: 0}
+  _reload: {fileID: 0}
+  _shotVolume: 0.9
+  _dryFireVolume: 0.6
+  _reloadVolume: 0.7
+  _fitReloadTime: 1
+  _reloadPitchLimits: {x: 0.75, y: 1.35}
+  _shotSource: {fileID: 0}
+  _reloadSource: {fileID: 0}
 --- !u!1 &6382469134208205410
 GameObject:
   m_ObjectHideFlags: 0

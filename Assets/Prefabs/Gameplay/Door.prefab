@@ -100,6 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7539617654097972533}
   - component: {fileID: 6356670187654759950}
+  - component: {fileID: 5428201281336049420}
   m_Layer: 0
   m_Name: Door
   m_TagString: Untagged
@@ -138,7 +139,26 @@ MonoBehaviour:
   _hinge: {fileID: 3177769096914197907}
   _panel: {fileID: 1509124083676774838}
   _requiredKeyId: 
+  _consumeKey: 1
   _degreesPerSecond: 150
+--- !u!114 &5428201281336049420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329412278581003439}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fc20fd7e18cb9845a0c7f5f0bd11692, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.DoorAudio
+  _creak: {fileID: 8300000, guid: d3b40f0067c90354b94b19a2ee4f0f5c, type: 3}
+  _slam: {fileID: 8300000, guid: c778938cf4b97c346b9a33317e362909, type: 3}
+  _creakVolume: 0.7
+  _slamVolume: 0.8
+  _hearingDistance: 18
+  _source: {fileID: 0}
 --- !u!1 &801519570589438462
 GameObject:
   m_ObjectHideFlags: 0
