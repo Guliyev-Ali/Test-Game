@@ -10,6 +10,7 @@ namespace TestGame.Gameplay
 
         [SerializeField] private InputActionAsset _actions;
 
+        private InputActionAsset _ownActions;
         private InputActionMap _map;
         private InputAction _move;
         private InputAction _look;
@@ -85,7 +86,9 @@ namespace TestGame.Gameplay
 
         private void Awake()
         {
-            _map = _actions.FindActionMap(PlayerMapName, throwIfNotFound: true);
+            // An own copy: without a domain reload the shared asset keeps action state from the last Play session.
+            _ownActions = Instantiate(_actions);
+            _map = _ownActions.FindActionMap(PlayerMapName, throwIfNotFound: true);
             _move = _map.FindAction("Move", throwIfNotFound: true);
             _look = _map.FindAction("Look", throwIfNotFound: true);
             _sprint = _map.FindAction("Sprint", throwIfNotFound: true);
@@ -113,5 +116,7 @@ namespace TestGame.Gameplay
         private void OnEnable() => _map.Enable();
 
         private void OnDisable() => _map.Disable();
+
+        private void OnDestroy() => Destroy(_ownActions);
     }
 }
