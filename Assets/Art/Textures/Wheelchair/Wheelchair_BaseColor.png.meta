@@ -1,12 +1,5 @@
 fileFormatVersion: 2
 guid: ee87a7b19d592a046b06cfe0f9593650
-AssetOrigin:
-  serializedVersion: 1
-  productId: 260547
-  packageName: WhellChair
-  packageVersion: 1.0
-  assetPath: Assets/AK Studio Art/WhellChair/Models/WhellChair/WhellChair BaseMap.png
-  uploadId: 617140
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}

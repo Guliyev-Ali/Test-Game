@@ -1,12 +1,5 @@
 fileFormatVersion: 2
 guid: 1169160aab534cd4aaf32738057f4341
-AssetOrigin:
-  serializedVersion: 1
-  productId: 80117
-  packageName: PBR - Hospital Horror Pack. Free
-  packageVersion: 1.2
-  assetPath: Assets/Dnk_Dev/HospitalHorrorPack/Textures/T_Door_01_G.png
-  uploadId: 725137
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
