@@ -11,7 +11,7 @@
 
 ## 0. Предусловия: хвосты A и B закрыты
 
-Состояние на 2026-12-23 после PR #73 (`2961278`) и аудита Windows-билда из `2961278` (полный список — в #24, комментарий `20661881`). Без закрытия оставшихся пунктов приёмку не начинать.
+Состояние на 2026-12-23 после PR #75 (`68957c0`) и проверки Windows-билда из `68957c0` (полный отчёт — в #24). Без закрытия оставшихся пунктов приёмку не начинать.
 
 **Зона A (Fransizko):**
 
@@ -19,21 +19,23 @@
 - [x] `Inventory` закрывается при финале: `DemoEnding.StopPlayer()` закрывает инвентарь до `RaiseDemoEnded` — PR #73.
 - [x] На паузе (`Time.timeScale == 0`) не срабатывают F, R, слоты 1–6 и прыжок — PR #73; F и прыжок проверены в билде `2961278`, R и слоты — по коду.
 - [x] `PauseMenuView` не конфликтует с action `Close` — Esc при открытом инвентаре закрывает его без паузы (проверено в билде `2961278`).
-- [x] Код звука оружия и дверей в `main` (`GunAudio`, `DoorAudio`), клипы дверей назначены — PR #73.
-- [ ] При открытом инвентаре (`I`/`Tab`) не работают F и R: сейчас F переключает фонарь (`Player.prefab`: `_pauseWhileOpen: 0`, `Flashlight` нет в `_disableWhileOpen`; `Flashlight.cs:51`), а R запускает перезарядку (`Gun.cs:88-99` смотрит только на `Time.timeScale`). В билде `2961278` F подтверждён: `LIGHT 96%` → `LIGHT OFF`.
-- [ ] Ошибки Input System при повторном Play Mode (`Map index out of range`, `InputActionState` NRE) не воспроизводятся (Domain Reload отключён).
-- [ ] `NavMeshAgent` Доктора не пишет `Failed to create agent because there is no valid NavMesh` при загрузке уровня — в билде `2961278` предупреждение осталось.
-- [ ] Остальные дефекты зоны A из #24 `20661881` закрыты или явно перенесены вне MVP: `Heartbeat` на `DemoEnded`, `DemoEnding.Play`, `Checkpoint` (`BossEncounter`, рестарт с финала), `InteractableDoor.Restore`, `supply_case`, мелочи (`PlayerDeath`/`Flashlight`, `PlayerLook`, буфер `PlayerInteraction`).
+- [x] Звук оружия и дверей: `GunAudio`/`DoorAudio` в `main`, клипы P9 и SMG назначены в `Player.prefab` (`Sfx_Pistol_Shot`/`Reload`, `Sfx_Smg_Shot`/`Reload`), клипы дверей — в `Door.prefab`/`LockedDoor.prefab` — PR #73/#75, проверено по префабу и логу билда `68957c0`.
+- [x] При открытом инвентаре (`I`/`Tab`) не работают F и R: `Flashlight.Update` проверяет `Inventory.IsOpen` (PR #75), `WeaponHolder` при открытом инвентаре выключает `Gun`. В билде `68957c0`: `I` → `LIGHT 96%` → `F` → кадр не изменился (`diff 0.043`), после закрытия инвентаря фонарь включён.
+- [x] `NavMeshAgent` Доктора не пишет `Failed to create agent because there is no valid NavMesh`: `EnemyAI.Start` включает агента после появления NavMesh (PR #75); в логе билда `68957c0` предупреждения нет (только строка `d3d12`).
+- [x] `Heartbeat` выключается по `DemoEnded`; `Checkpoint` помнит сторону открытия двери и очищается при финале (Restart с экрана финала начинает уровень заново); плёнка встаёт на паузу вместе с игрой — PR #75.
+- [ ] Ошибки Input System при повторном Play Mode (`Map index out of range`, `InputActionState` NRE) не воспроизводятся (Domain Reload отключён). `PlayerInputReader` работает со своей копией `InputActionAsset` (PR #75), но в тот день ошибки не воспроизводились и на старом коде — нужен прогон 3+ запусков Play Mode подряд.
+- [ ] Остальные дефекты зоны A из #24 `20661881` закрыты или явно перенесены вне MVP: игрок управляем, пока играет плёнка (до `StopPlayer`); `PlayerDeath._disableOnDeath` не выключает `Flashlight`; `PlayerLook.Update` по ЛКМ захватывает курсор при любом незахваченном состоянии; `PlayerInteraction.cs:56` — буфер `SphereCastNonAlloc` на 16 коллайдеров; `Checkpoint.CaptureLevel` не сохраняет `BossEncounter` (пауза → Restart в бою сбрасывает арену).
 
 **Зона B (toggi36):**
 
-- [ ] PR #68 (`art/hospital-props`) и #72 (`art/player-audio-surfaces`) смержены или закрыты решением владельца; вопрос лицензии Asset Store решён.
-- [ ] `CREDITS.md` соответствует реально лежащим в репозитории ассетам; дождь и шаги имеют подтверждённый источник и лицензию (или заменены); таблица `Third-party assets` заполнена.
-- [ ] Новые текстуры, модель игрока (`Player_Arms`/`Player_Body`), звуки P9/SMG и scream импортированы, подключены в сцене/оверрайдах, файлы лежат через Git LFS.
-- [ ] В `Player.prefab`/overrides у `GunAudio` на `Pistol` и `SMG` назначены `_shot`, `_reload` (и при желании `_dryFire`): сейчас поля пустые, оружие молчит.
-- [ ] `ScareTrigger_ArenaEntry._lightsAfter` = `Off` (1): по `docs/GDD.md:132` вторая пугалка гасит свет, сейчас `0` (`Restore`) в `main` и в PR #68/#72.
-- [ ] `NavMesh` перезапечён после изменения геометрии/коллайдеров (коляска, мебель).
+- [x] PR #68 (`art/hospital-props`) и #72 (`art/player-audio-surfaces`) смержены решением владельца (`6dea5f1`, `f02b56d`).
+- [ ] `CREDITS.md` соответствует реально лежащим в репозитории ассетам: в нём нет новых ассетов из #68/#72 (модель игрока, текстуры больницы, пропсы, `Sfx_Smg_*`, `Sfx_Doctor_Scream`), в таблице `Third-party assets` остаётся заглушка `—`, а дождь и шаги остаются в «Original project assets» без подтверждённого источника/лицензии.
+- [x] Новые текстуры, модель игрока (`Player_Arms`/`Player_Body`), звуки P9/SMG и scream импортированы, подключены в сцене/оверрайдах, файлы лежат через Git LFS — PR #72, визуально проверено в билде `68957c0`.
+- [x] Звук `Sfx_Doctor_Scream` подключён в сцене (`ScareTrigger_Corridor`), клипы `GunAudio` назначены — PR #72/#75.
+- [ ] `ScareTrigger_ArenaEntry._lightsAfter` = `Off` (1): по `docs/GDD.md:132` вторая пугалка гасит свет, сейчас `0` (`Restore`) в `main` (`68957c0`).
+- [ ] `NavMesh` перезапечён после изменения геометрии/коллайдеров (коляска, мебель): `HospitalCorridor_NavMesh.asset` не менялся с `0d51f83`.
 - [ ] `supply_case` (`ItemPickup_Supply_Lobby`/`ItemPickup_Supply_Ward`) убран/заменён в сцене или получает применение в зоне A (см. #24 `20661881`).
+- [ ] `HudCrosshairView.OnEnable` не сбрасывает `_aiming/_inventoryOpen/_dead/_ended` в `false` до подписки на события (если HUD перевключить при открытом инвентаре/смерти/финале, прицел возвращается) — мелочь.
 
 ## 1. Заморозка состояния и статические проверки
 
@@ -213,7 +215,7 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 ## Приложение: шпаргалка
 
 - Управление: см. `README.md`, раздел «Управление», и `Assets/InputSystem_Actions.inputactions` (карта `Player`).
-- Ключевые объекты сцены `HospitalCorridor`: `Spawn_Player`, `Door_Lobby`, `Door_Ward`, `Door_Locked_Arena`, `Door_ArenaExit`, `KeyPickup_DoorKey`, `SaveRadio`, `ScareTrigger_Corridor`, `ScareTrigger_Ward`, `ScareTrigger_ArenaEntry`, `Doctor`, `BossEncounter_Arena`, `TapeRecorder`, `FinishZone`, `HUD`.
+- Ключевые объекты сцены `HospitalCorridor`: `Spawn_Player`, `Door_Lobby`, `Door_Ward`, `Door_Locked_Arena`, `Door_ArenaExit`, `KeyPickup_DoorKey`, `SaveRadio`, `ScareTrigger_Corridor`, `ScareTrigger_ArenaEntry`, `Doctor`, `BossEncounter_Arena`, `TapeRecorder`, `FinishZone`, `HUD`.
 - Конфиги: `Assets/Data/Gameplay/PistolWeaponConfig.asset`, `Smg9WeaponConfig.asset`, `PlayerHealthConfig.asset`, `PlayerStaminaConfig.asset`, `PlayerFlashlightConfig.asset`, `DoctorEnemyConfig.asset`, `DoctorHealthConfig.asset`.
 - Сцены сборки: `Assets/Scenes/Main.unity` (0), `Assets/Scenes/Levels/HospitalCorridor.unity` (1).
 - Лог игрока: `%USERPROFILE%\AppData\LocalLow\TestGame\Test-Game\Player.log` или путь из `-logFile`.
