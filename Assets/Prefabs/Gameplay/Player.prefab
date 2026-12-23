@@ -299,9 +299,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77d8307ef9f525d4aa8f8568d60a7e19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.GunAudio
-  _shot: {fileID: 0}
+  _shot: {fileID: 8300000, guid: b57c50365eee84b4f9d5f83a42d65048, type: 3}
   _dryFire: {fileID: 0}
-  _reload: {fileID: 0}
+  _reload: {fileID: 8300000, guid: e57cf5ca30df5774d8ff347c4960fa3f, type: 3}
   _shotVolume: 0.9
   _dryFireVolume: 0.6
   _reloadVolume: 0.7
@@ -2224,9 +2224,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77d8307ef9f525d4aa8f8568d60a7e19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TestGame.Gameplay::TestGame.Gameplay.GunAudio
-  _shot: {fileID: 0}
+  _shot: {fileID: 8300000, guid: 2bfaaf89ceea5df448d80d84b90f26fa, type: 3}
   _dryFire: {fileID: 0}
-  _reload: {fileID: 0}
+  _reload: {fileID: 8300000, guid: 7be539e03fce6074e9142bcc1a2544bf, type: 3}
   _shotVolume: 0.9
   _dryFireVolume: 0.6
   _reloadVolume: 0.7
