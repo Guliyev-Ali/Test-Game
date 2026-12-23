@@ -1,4 +1,5 @@
 using System;
+using TestGame.Core;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -47,6 +48,19 @@ namespace TestGame.Gameplay
         public event Action<float> Beat;
 
         public float BeatsPerMinute => Mathf.Lerp(_calmRate, _panicRate, Fear);
+
+        private void OnEnable() => GameEvents.DemoEnded += OnDemoEnded;
+
+        private void OnDisable() => GameEvents.DemoEnded -= OnDemoEnded;
+
+        // The end screen is silent; a restart loads the level with a new heartbeat.
+        private void OnDemoEnded()
+        {
+            Fear = 0f;
+            if (_source != null)
+                _source.Stop();
+            enabled = false;
+        }
 
         private void Update()
         {

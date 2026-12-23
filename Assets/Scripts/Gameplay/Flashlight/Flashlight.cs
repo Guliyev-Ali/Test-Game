@@ -47,8 +47,9 @@ namespace TestGame.Gameplay
 
         private void Update()
         {
-            // The switch does nothing in the pause menu.
-            if (_input != null && Time.timeScale > 0f && _input.WasFlashlightPressed)
+            // The switch does nothing in the pause menu or with the inventory open.
+            bool busy = Time.timeScale == 0f || (_items != null && _items.IsOpen);
+            if (_input != null && !busy && _input.WasFlashlightPressed)
                 SetOn(!IsOn);
 
             if (IsOn)

@@ -8,6 +8,7 @@ namespace TestGame.Gameplay
     {
         private const string LockedPrompt = "Locked";
         private const string UnlockPrompt = "Press E to unlock";
+        private const float OpenAngle = 90f;
 
         [SerializeField] private Transform _hinge;
         [SerializeField] private BoxCollider _panel;
@@ -21,6 +22,7 @@ namespace TestGame.Gameplay
         private Quaternion _goal;
         private bool _locked;
         private bool _open;
+        private float _swing = OpenAngle;
         private CharacterController _user;
 
         private bool _moving;
@@ -48,16 +50,21 @@ namespace TestGame.Gameplay
         internal bool IsLocked => _locked;
         public bool IsOpen => _open;
 
+        /// <summary>Angle of the last opening: plus or minus 90 degrees, away from whoever opened it.</summary>
+        internal float Swing => _swing;
+
         /// <summary>Puts the door into a saved state at once, for loading a checkpoint.</summary>
-        internal void Restore(bool locked, bool open)
+        internal void Restore(bool locked, bool open, float swing)
         {
             _locked = locked;
             _open = open && !locked;
             _moving = false;
-            // Saved open doors swing to the default side; good enough until doors remember the side.
-            _goal = _open ? _closed * Quaternion.Euler(0f, 90f, 0f) : _closed;
+            _swing = swing;
+            _goal = _open ? OpenRotation : _closed;
             _hinge.localRotation = _goal;
         }
+
+        private Quaternion OpenRotation => _closed * Quaternion.Euler(0f, _swing, 0f);
 
         public bool CanInteract(GameObject interactor) =>
             isActiveAndEnabled && !_moving && (!_locked || HasKey(interactor));
@@ -79,7 +86,9 @@ namespace TestGame.Gameplay
             _user = interactor.GetComponent<CharacterController>();
             // The panel extends along local +X. Swing away from the player.
             float side = transform.InverseTransformPoint(interactor.transform.position).z;
-            _goal = _open ? _closed * Quaternion.Euler(0f, side > 0f ? 90f : -90f, 0f) : _closed;
+            if (_open)
+                _swing = side > 0f ? OpenAngle : -OpenAngle;
+            _goal = _open ? OpenRotation : _closed;
             MoveStarted?.Invoke(this);
         }
 

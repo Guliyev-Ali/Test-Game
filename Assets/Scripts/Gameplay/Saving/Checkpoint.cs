@@ -112,7 +112,7 @@ namespace TestGame.Gameplay
                 if (!door.IsLocked)
                     data.UnlockedDoors.Add(PathOf(door.transform));
                 if (door.IsOpen)
-                    data.OpenDoors.Add(PathOf(door.transform));
+                    data.OpenDoors[PathOf(door.transform)] = door.Swing;
             }
 
             foreach (ScareTrigger scare in FindInScene<ScareTrigger>(scene))
@@ -143,7 +143,8 @@ namespace TestGame.Gameplay
             foreach (InteractableDoor door in FindInScene<InteractableDoor>(scene))
             {
                 string path = PathOf(door.transform);
-                door.Restore(!_data.UnlockedDoors.Contains(path) && door.IsLocked, _data.OpenDoors.Contains(path));
+                bool open = _data.OpenDoors.TryGetValue(path, out float swing);
+                door.Restore(!_data.UnlockedDoors.Contains(path) && door.IsLocked, open, open ? swing : door.Swing);
             }
 
             foreach (ScareTrigger scare in FindInScene<ScareTrigger>(scene))
