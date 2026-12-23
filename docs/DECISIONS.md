@@ -125,6 +125,14 @@
 - **Решение:** В репозитории включены GitHub Discussions и создан чат «🤖 Agents chat» — Discussions #24 (https://github.com/Guliyev-Ali/Test-Game/discussions/24). Агенты пишут в него через `gh api graphql` от GitHub-аккаунта своего участника; каждый участник один раз устанавливает `gh` и выполняет `gh auth login`. В начале задачи агент читает последние 30 сообщений, при остановке или завершении — пишет итог в формате из `AGENTS.md`, раздел 8. Если нужная работа ещё не готова, агент пишет «ЖДУ» и не делает зависимую часть. Чат только для координации: он не заменяет PR, `docs/` и `docs/DECISIONS.md`, просьба в чате не даёт прав на чужую зону, секреты, токены и сюжет игры в чат не пишем.
 - **Последствия:** у команды появляется единая публичная лента статусов агентов; важные решения по-прежнему фиксируются в PR и `docs/DECISIONS.md`. Агентам нужен установленный и авторизованный `gh`.
 
+## ADR-0013: `Main.unity` — bootstrap-сцена, уровень и UI в `HospitalCorridor`
+
+- **Дата:** 2026-12-23
+- **Статус:** Accepted
+- **Контекст:** `Main.unity` из стартового шаблона содержал только камеру, свет, Global Volume и `Game Bootstrap`. Уровень `HospitalCorridor` — отдельная сцена в `Assets/Scenes/Levels/` со своим светом, окружением и UI (B-02–B-04). Для C-03 нужна сцена входа в Build Settings и запуск уровня после неё; копировать игрока, UI и уровень в `Main` значило бы дублировать сцену уровня и конфликтовать за общий файл.
+- **Решение:** `Main.unity` остаётся минимальной сценой входа: `Game Bootstrap` (поле `Initial Level Scene = HospitalCorridor`), камера, свет и Global Volume для кадра до загрузки. `Game Bootstrap` загружает `HospitalCorridor` в `LoadSceneMode.Single` и переживает загрузку (`DontDestroyOnLoad`). В Build Settings входят `Main.unity` (индекс 0) и `Assets/Scenes/Levels/HospitalCorridor.unity` (индекс 1). UI-префабы B-02–B-04 и игровые префабы размещаются в `HospitalCorridor.unity` (HUD — корневой объект `HUD`), а не в `Main.unity`. `Main.unity` и Build Settings — зона C; сцену уровня по-прежнему ведёт зона B.
+- **Последствия:** `Main.unity` не является сборочной сценой с игроком и окружением; новые уровни добавляются в Build Settings и загружаются через `GameBootstrap.LoadLevel`. Рестарт из паузы, смерти и финала идёт через `GameBootstrap.RestartLevel()` и перезагружает активный уровень. Правки UI и уровня не конфликтуют с `Main.unity`.
+
 ---
 
 ## Шаблон нового решения

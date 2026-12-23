@@ -133,7 +133,14 @@ namespace TestGame.Gameplay
             if (_input.WasInventoryPressed)
                 SetOpen(!IsOpen);
             else if (IsOpen && _input.WasClosePressed)
+            {
                 SetOpen(false);
+                _input.IgnoreCrouchUntilReleased();
+            }
+
+            // Pause menu: no healing or weapon changes. An inventory that itself stops the time still works.
+            if (Time.timeScale == 0f && !IsOpen)
+                return;
 
             int pressed = _input.SlotKeyPressed;
             if (pressed >= 0)

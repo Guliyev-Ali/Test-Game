@@ -44,6 +44,10 @@ namespace TestGame.Gameplay
 
         private void Update()
         {
+            // In the pause menu a jump press would otherwise cost stamina and start when the game resumes.
+            if (Time.timeScale == 0f)
+                return;
+
             UpdateCrouch();
             UpdateMovement();
         }

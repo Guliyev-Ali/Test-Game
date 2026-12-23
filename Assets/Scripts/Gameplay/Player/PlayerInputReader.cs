@@ -24,6 +24,8 @@ namespace TestGame.Gameplay
         private InputAction _next;
         private InputAction _inventory;
         private InputAction _aim;
+        private InputAction _close;
+        private bool _ignoreCrouch;
         private readonly InputAction[] _slots = new InputAction[SlotCount];
 
         public Vector2 Move => Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
@@ -33,7 +35,7 @@ namespace TestGame.Gameplay
         public bool IsLookFromPointer => _look.activeControl?.device is Pointer;
 
         public bool IsSprintHeld => _sprint.IsPressed();
-        public bool IsCrouchHeld => _crouch.IsPressed();
+        public bool IsCrouchHeld => _crouch.IsPressed() && !_ignoreCrouch;
         public bool WasJumpPressed => _jump.WasPressedThisFrame();
         public bool WasInteractPressed => _interact.WasPressedThisFrame();
         public bool WasFlashlightPressed => _flashlight.WasPressedThisFrame();
@@ -62,12 +64,15 @@ namespace TestGame.Gameplay
         /// <summary>Inventory action (I or Tab): open or close the inventory.</summary>
         public bool WasInventoryPressed => _inventory.WasPressedThisFrame();
 
+        /// <summary>Close action (Esc or the gamepad's B): close an open window such as the inventory.</summary>
+        public bool WasClosePressed => _close.WasPressedThisFrame();
+
         /// <summary>
-        /// Esc: close an open window such as the inventory. The action map has no close action yet, so the keyboard
-        /// is read directly; like the actions, it stays silent while this reader is off.
+        /// The gamepad's B both closes a window and crouches. Call this after closing one, so the same press does
+        /// not make the player duck; crouching works again once the button is released.
         /// </summary>
-        public bool WasClosePressed =>
-            _map.enabled && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+        public void IgnoreCrouchUntilReleased() =>
+            _ignoreCrouch = _crouch.IsPressed() && _crouch.activeControl?.device is Gamepad;
 
         // Previous / Next are bound to 1 / 2 on the keyboard as well; there the number keys pick slots instead.
         public bool WasPreviousSlotPressed => WasPressedOnGamepad(_previous);
@@ -94,8 +99,15 @@ namespace TestGame.Gameplay
             _next = _map.FindAction("Next", throwIfNotFound: true);
             _inventory = _map.FindAction("Inventory", throwIfNotFound: true);
             _aim = _map.FindAction("Aim", throwIfNotFound: true);
+            _close = _map.FindAction("Close", throwIfNotFound: true);
             for (int i = 0; i < _slots.Length; i++)
                 _slots[i] = _map.FindAction("Slot" + (i + 1), throwIfNotFound: true);
+        }
+
+        private void Update()
+        {
+            if (_ignoreCrouch && !_crouch.IsPressed())
+                _ignoreCrouch = false;
         }
 
         private void OnEnable() => _map.Enable();
