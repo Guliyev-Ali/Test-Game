@@ -11,7 +11,7 @@ may be added.
 
 | Asset | Author | Source | License |
 |-------|--------|--------|---------|
-| —     | —      | —      | —       |
+| Elevator model — `Assets/Art/Models/Elevator/Elevator_Car.fbx`, `Elevator_Frame.fbx` (reworked from `ElevatorAnimation.glb`: mirror removed, panel with two floor buttons, display, floor and lighting rebuilt for the hospital style; door clips re-baked as `Assets/Art/Animations/Elevator/*.anim`) | lhaegy.fu | [Sketchfab — "Simple Elevator with Animation"](https://sketchfab.com/3d-models/none-770488a2f94a453fb90a7445bda63cd0) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 
 ## Original project assets
 

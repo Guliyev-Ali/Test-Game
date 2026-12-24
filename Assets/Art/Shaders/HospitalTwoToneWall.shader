@@ -9,6 +9,7 @@ Shader "Hospital/TwoTone Painted Wall"
         [HDR] _TopColor("Upper Wall Albedo (linear)", Color) = (0.68, 0.67, 0.72, 1)
         [HDR] _BandColor("Lower Band Albedo (linear)", Color) = (0.22, 0.34, 0.44, 1)
         _BandHeight("Lower Band Height (m)", Float) = 1.28
+        _FloorOffset("Floor Height Offset (m)", Float) = 0
         _BandFeather("Lower Band Edge Softness (m)", Float) = 0.005
         _TileSize("Detail Tile Size (m)", Float) = 2.4
         _PlasterLuminance("Detail Reference Luminance", Float) = 0.4323
@@ -34,6 +35,7 @@ Shader "Hospital/TwoTone Painted Wall"
             half4 _TopColor;
             half4 _BandColor;
             float _BandHeight;
+            float _FloorOffset;
             float _BandFeather;
             float _TileSize;
             float _PlasterLuminance;
@@ -113,13 +115,14 @@ Shader "Hospital/TwoTone Painted Wall"
                 // vertical coordinate is world height, so the wainscot line is level
                 // on every wall and its lintels.
                 float3 absNormal = abs(normalWS);
+                float localY = positionWS.y - _FloorOffset;
                 float horizontal = (absNormal.x >= absNormal.z) ? positionWS.z : positionWS.x;
-                float2 detailUV = float2(horizontal, positionWS.y) / max(_TileSize, 0.001);
+                float2 detailUV = float2(horizontal, localY) / max(_TileSize, 0.001);
                 half3 plaster = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, detailUV).rgb;
                 half luminance = dot(plaster, half3(0.2126, 0.7152, 0.0722));
                 half detail = luminance / max(_PlasterLuminance, 0.0001);
 
-                half bandMask = 1.0h - smoothstep(_BandHeight - _BandFeather, _BandHeight + _BandFeather, positionWS.y);
+                half bandMask = 1.0h - smoothstep(_BandHeight - _BandFeather, _BandHeight + _BandFeather, localY);
                 half3 albedo = lerp(_TopColor.rgb * detail, _BandColor.rgb * detail, bandMask);
 
                 SurfaceData surfaceData = (SurfaceData)0;
