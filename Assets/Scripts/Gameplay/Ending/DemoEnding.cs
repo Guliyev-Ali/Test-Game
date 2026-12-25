@@ -7,8 +7,8 @@ using UnityEngine;
 namespace TestGame.Gameplay
 {
     /// <summary>
-    /// The end of the demo, on the old tape recorder: after the boss falls the recorder plays its tape, the screen
-    /// fades to black and "To be continued" appears; the player's controls stop. The proper end screen is UI
+    /// The end of the demo, on the old tape recorder: after the boss falls the player's controls stop, the recorder
+    /// plays its tape, the screen fades to black and "To be continued" appears. The proper end screen is UI
     /// (zone B); until it exists this component draws a plain placeholder.
     /// </summary>
     [NoAutoStaticsCleanup] // ResetForPlayMode clears Reached when Play Mode starts.
@@ -59,6 +59,13 @@ namespace TestGame.Gameplay
                 _encounter.Defeated -= OnDefeated;
         }
 
+        // A save made after the boss fell has no fight left to win: go straight to the ending.
+        private void Start()
+        {
+            if (_encounter != null && _encounter.IsDefeated)
+                Begin();
+        }
+
         private void OnDefeated(BossEncounter encounter) => Begin();
 
         /// <summary>Starts the ending once.</summary>
@@ -76,6 +83,7 @@ namespace TestGame.Gameplay
             if (_delayBeforeTape > 0f)
                 yield return new WaitForSeconds(_delayBeforeTape);
 
+            StopPlayer();
             AudioClip clip = _tapeClip != null ? _tapeClip : HissClip(_fallbackTapeLength);
             float length = clip != null ? clip.length : _fallbackTapeLength;
             if (_tape != null && clip != null)
@@ -103,7 +111,6 @@ namespace TestGame.Gameplay
                 yield return null;
             }
 
-            StopPlayer();
             if (IsHudPresent())
                 _drawPlaceholderScreen = false;
             GameEvents.RaiseDemoEnded();
@@ -145,7 +152,7 @@ namespace TestGame.Gameplay
             return hiss;
         }
 
-        // Controls stop so the player cannot walk around a black screen.
+        // Controls stop so the player listens to the tape and cannot walk around a black screen.
         private void StopPlayer()
         {
             GameObject player = GameObject.FindWithTag(_playerTag);

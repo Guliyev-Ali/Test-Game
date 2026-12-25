@@ -17,6 +17,7 @@ namespace TestGame.Gameplay
         [Tooltip("Where spare batteries are kept. Optional.")]
         [SerializeField] private Inventory _items;
 
+        private Health _health;
         private float _charge;
         private int _reportedPercent = -1;
         private bool _reportedOn;
@@ -29,6 +30,7 @@ namespace TestGame.Gameplay
 
         private void Awake()
         {
+            _health = GetComponentInParent<Health>();
             _charge = _config.StartCharge;
             _light.type = LightType.Spot;
             _light.range = _config.Range;
@@ -47,6 +49,10 @@ namespace TestGame.Gameplay
 
         private void Update()
         {
+            // After death the light stays as it was: no switching, no drain, no battery swap.
+            if (_health != null && !_health.IsAlive)
+                return;
+
             // The switch does nothing in the pause menu or with the inventory open.
             bool busy = Time.timeScale == 0f || (_items != null && _items.IsOpen);
             if (_input != null && !busy && _input.WasFlashlightPressed)

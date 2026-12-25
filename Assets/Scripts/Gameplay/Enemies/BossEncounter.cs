@@ -67,6 +67,13 @@ namespace TestGame.Gameplay
             StartCoroutine(WakeLater());
         }
 
+        /// <summary>Marks the fight as won without playing anything. For loading a save.</summary>
+        internal void MarkAsDefeated()
+        {
+            HasStarted = true;
+            IsDefeated = true;
+        }
+
         private IEnumerator WakeLater()
         {
             if (_wakeDelay > 0f)

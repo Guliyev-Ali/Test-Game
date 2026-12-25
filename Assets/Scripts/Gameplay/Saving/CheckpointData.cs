@@ -34,6 +34,9 @@ namespace TestGame.Gameplay
         public readonly Dictionary<string, float> OpenDoors = new();
         public readonly HashSet<string> FiredScares = new();
         public readonly HashSet<string> DeadEnemies = new();
+
+        /// <summary>Boss fights already won. A fight that was still going starts over.</summary>
+        public readonly HashSet<string> WonEncounters = new();
         public readonly HashSet<string> HeardRadios = new();
     }
 }
