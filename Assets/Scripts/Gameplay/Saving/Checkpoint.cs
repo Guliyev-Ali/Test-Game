@@ -126,6 +126,12 @@ namespace TestGame.Gameplay
                 if (enemy.State == EnemyState.Dead || !enemy.gameObject.activeSelf)
                     data.DeadEnemies.Add(PathOf(enemy.transform));
             }
+
+            foreach (BossEncounter encounter in FindInScene<BossEncounter>(scene))
+            {
+                if (encounter.IsDefeated)
+                    data.WonEncounters.Add(PathOf(encounter.transform));
+            }
         }
 
         // Runs after the new scene's Awake and OnEnable, before any Start.
@@ -157,6 +163,12 @@ namespace TestGame.Gameplay
             {
                 if (_data.DeadEnemies.Contains(PathOf(enemy.transform)))
                     enemy.gameObject.SetActive(false);
+            }
+
+            foreach (BossEncounter encounter in FindInScene<BossEncounter>(scene))
+            {
+                if (_data.WonEncounters.Contains(PathOf(encounter.transform)))
+                    encounter.MarkAsDefeated();
             }
 
             foreach (GameObject root in scene.GetRootGameObjects())

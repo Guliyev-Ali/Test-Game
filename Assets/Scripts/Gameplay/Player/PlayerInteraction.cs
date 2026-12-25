@@ -1,3 +1,4 @@
+using System;
 using TestGame.Core;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace TestGame.Gameplay
         [SerializeField, Min(0.1f)] private float _reach = 2.5f;
         [SerializeField, Min(0f)] private float _pickupTolerance = 0.18f;
 
-        private readonly RaycastHit[] _nearby = new RaycastHit[16];
+        private RaycastHit[] _nearby = new RaycastHit[16];
         private readonly PlayerRaycast _sight = new();
         private PlayerInputReader _input;
         private ItemPickup _highlighted;
@@ -53,8 +54,7 @@ namespace TestGame.Gameplay
             if (_pickupTolerance <= 0f) return direct;
 
             // A visible pickup in front of a distant door takes priority over the door.
-            int count = Physics.SphereCastNonAlloc(ray, _pickupTolerance, _nearby, distance,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            int count = FindNearby(ray, distance);
             float bestAlignment = 0f;
             ItemPickup best = null;
             for (int i = 0; i < count; i++)
@@ -74,6 +74,20 @@ namespace TestGame.Gameplay
             }
 
             return best != null ? best : direct;
+        }
+
+        // A full buffer may have dropped a pickup (results are unordered): grow it and look again.
+        private int FindNearby(Ray ray, float distance)
+        {
+            while (true)
+            {
+                int count = Physics.SphereCastNonAlloc(ray, _pickupTolerance, _nearby, distance,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                if (count < _nearby.Length)
+                    return count;
+
+                Array.Resize(ref _nearby, _nearby.Length * 2);
+            }
         }
 
         private bool FirstVisibleHit(Ray ray, out RaycastHit nearest) =>

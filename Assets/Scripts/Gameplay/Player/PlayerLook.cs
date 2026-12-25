@@ -27,8 +27,10 @@ namespace TestGame.Gameplay
         {
             if (Cursor.lockState != CursorLockMode.Locked)
             {
-                // Esc frees the cursor in the Editor; a click on the game takes it back.
-                if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                // Esc frees the cursor in the Editor; a click on the game takes it back. A click in the pause menu
+                // or on the end screen (the controls are off there) must not.
+                if (Time.timeScale > 0f && _input.isActiveAndEnabled && Mouse.current != null
+                    && Mouse.current.leftButton.wasPressedThisFrame)
                 {
                     SetCursorLocked(true);
                 }
