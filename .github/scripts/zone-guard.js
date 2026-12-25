@@ -19,6 +19,7 @@ const ZONES = [
     owner: 'toggi36',
     prefixes: [
       'Assets/Scripts/UI/',
+      'Assets/Scripts/Levels/',
       'Assets/Prefabs/UI/',
       'Assets/Scenes/Levels/',
       'Assets/Art/',
