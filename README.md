@@ -66,7 +66,7 @@ $unity = "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe"
 | Фонарь | F |
 | Пауза | Esc |
 
-**Сохранение:** чекпоинт у рации хранится в памяти на время запуска игры. После смерти или рестарта уровня состояние восстанавливается; после полного выхода из игры сохранение не сохраняется (в демо это ограничение).
+**Сохранение:** чекпоинт у рации (`SaveRadio` на 1F, `SaveRadio_2F` на 2F) хранится в памяти на время запуска игры. После смерти или рестарта уровня состояние восстанавливается, в том числе позиция на 2F; после полного выхода из игры сохранение не сохраняется (в демо это ограничение). Уровень двухэтажный: на 1F — Reception, коридор, Ward Archive, Security и пустая Arena, на 2F (через лифт в 1F Arena) — зеркальные комнаты, Arena с боссом и финал (`docs/GDD.md`, раздел 8; `docs/DECISIONS.md`, ADR-0014).
 
 ## Как мы работаем
 
@@ -86,7 +86,7 @@ Assets/
   Data/         ScriptableObjects (конфиги, данные)
   Prefabs/      Gameplay, UI, Environment
   Scenes/       Main.unity и сцены уровней/разработчиков
-  Scripts/      Core, Gameplay, UI, Editor
+  Scripts/      Core, Gameplay, UI, Levels, Editor
   Settings/     URP-настройки и volume-профили
   InputSystem_Actions.inputactions
 Packages/       manifest.json, packages-lock.json

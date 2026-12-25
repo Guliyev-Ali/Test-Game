@@ -47,7 +47,8 @@
 - [ ] `supply_case` (`ItemPickup_Supply_Lobby`/`ItemPickup_Supply_Ward` и их копии `ItemPickup_Supply_Lobby_2F`/`ItemPickup_Supply_Ward_2F`) убран/заменён в сцене или получает применение в зоне A (см. #24 `20661881`).
 - [ ] `HudCrosshairView.OnEnable` не сбрасывает `_aiming/_inventoryOpen/_dead/_ended` в `false` до подписки на события (если HUD перевключить при открытом инвентаре/смерти/финале, прицел возвращается) — мелочь.
 - [ ] Glock FPS-анимации (только Pistol): клипы `Idle`/`Shoot`/`Reload`, AnimatorController (состояния по умолчанию `Idle`, `Shoot` до ~0.22 с, `Reload` любой длины), `Animator` на модели внутри `Player/.../Pistol/Model`, root motion выключается кодом, префабы/ассеты в `Assets/Art`; поднять громкость `Sfx_Pistol_Reload` в WAV. PR ещё не создан.
-- [ ] `Assets/Scripts/Levels/Elevator.cs` и `ElevatorButton.cs` (namespace `TestGame.Levels`) компилируются в `Assembly-CSharp`: папка отнесена к зоне B (CODEOWNERS/`zone-guard`), но для неё нет `TestGame.Levels.asmdef` (ссылка на `TestGame.Core`) и проверки в `check_architecture.py`. Нужен asmdef от зоны B, после чего зона C добавляет `TestGame.Levels` в architecture guard.
+- [x] `Assets/Scripts/Levels/**` отнесена к зоне B (`.github/CODEOWNERS`, `.github/scripts/zone-guard.js`, `docs/ARCHITECTURE.md`) — PR #89 (`c255957`).
+- [ ] `Assets/Scripts/Levels/Elevator.cs` и `ElevatorButton.cs` (namespace `TestGame.Levels`) компилируются в `Assembly-CSharp`: для папки нет `TestGame.Levels.asmdef` (ссылка на `TestGame.Core`) и проверки в `check_architecture.py`. Нужен asmdef от зоны B, после чего зона C добавляет `TestGame.Levels` в architecture guard.
 
 ## 1. Заморозка состояния и статические проверки
 
@@ -135,7 +136,7 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 - [ ] E подбирает предметы, они исчезают со сцены и появляются в инвентаре. 1F: `KeyPickup_DoorKey`, `Bandage_Ward_Cabinet`, `Painkillers_Ward_Cabinet`, `BatteryPickup_Lobby`, `BatteryPickup_Ward_Shelf`, `AmmoBox9mm_Corridor`, `AmmoBox9mm_Ward_Cabinet`, `Smg9Pickup_Corridor`, `ItemPickup_Supply_Lobby`, `ItemPickup_Supply_Ward`. 2F: `Bandage_Ward_Cabinet_2F`, `Painkillers_Ward_Cabinet_2F`, `BatteryPickup_Lobby_2F`, `BatteryPickup_Ward_Shelf_2F`, `AmmoBox9mm_Corridor_2F`, `AmmoBox9mm_Ward_Cabinet_2F`, `AmmoBox9mm_ArenaWest_1/2`, `ItemPickup_Supply_Lobby_2F`, `ItemPickup_Supply_Ward_2F` (по `supply_case` — см. §0).
 - [ ] Полный инвентарь (6 слотов) отказывает в подборе, предмет остаётся на месте.
 - [ ] `Door_Lobby` и `Door_Ward` (1F) открываются/закрываются по E; `Door_Locked_Arena` (1F, `x = 19.85, z = 10`) заперта, показывает `Locked`, открывается ключом `door_key` (`Press E to unlock`), ключ расходуется; за ней пустая 1F Arena и лифт.
-- [ ] Двери 2F — `Door_Lobby_2F`, `Door_Ward_2F`, `Door_Locked_Arena_2F`, `Door_ArenaExit_2F` — копии `Door` без ключа, открываются/закрываются по E; `Door_ArenaExit_2F` ведёт в Exit Hall 2F с финалом; `Door_ArenaExit` (1F) работает как обычная дверь.
+- [ ] Двери 2F — `Door_Lobby_2F`, `Door_Ward_2F`, `Door_Locked_Arena_2F`, `Door_ArenaExit_2F` — отдельные объекты с `InteractableDoor` и пустым `_requiredKeyId` (не префабы `Door`/`LockedDoor`), открываются/закрываются по E; `Door_ArenaExit_2F` ведёт в Exit Hall 2F с финалом; `Door_ArenaExit` (1F) работает как обычная дверь.
 - [ ] Подобранные предметы, открытые/разблокированные двери сохраняются в чекпоинте (см. 4.7).
 - [ ] Есть звук открытия/запирания двери (после закрытия B-05).
 
