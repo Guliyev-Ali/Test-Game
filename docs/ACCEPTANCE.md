@@ -11,7 +11,16 @@
 
 ## 0. Предусловия: хвосты A и B закрыты
 
-Состояние на 2026-12-24 после PR #75 (`68957c0`), #78 (`40515e7`) и проверки Windows-билда из `40515e7` (отчёт — в #24, комментарий `20689242`). Без закрытия оставшихся пунктов приёмку не начинать.
+Состояние на 2026-12-25 после PR #77 (`9b1ba82`) и #80–#87 (последний — #87, `5acb6ce`): в `main` второй этаж и лифт, Arena/босс/финал перенесены на 2F (ADR-0014), `NavMesh` перепечён. Windows-билд из `5acb6ce` собран и проверен зоной C 25.12 (отчёт — в #24). Без закрытия оставшихся пунктов приёмку не начинать.
+
+**Уже в `main` (`5acb6ce`) и проверено 25.12:**
+
+- [x] PR #77 (`art/final-pass`) смержен (`9b1ba82`) после Approve Fransizko; `GunView` и анимации оружия — PR #78 (`40515e7`).
+- [x] PR #80–#87 (зона B) смержены: 2F — зеркальная копия 1F (`x' = 39.6 − x`, `y + 3.55`); 4 двери 2F (`Door_Lobby_2F`, `Door_Ward_2F`, `Door_Locked_Arena_2F`, `Door_ArenaExit_2F`, все без ключа); `SaveRadio_2F` (`radio_02`); 8 пикапов 2F (плюс 2 `ItemPickup_Supply_*_2F` — см. хвост B); пропы, декор и свет 2F; Arena (`Doctor`, `BossEncounter_Arena`, `ScareTrigger_ArenaEntry`) и финал (`TapeRecorder`, `FinishZone`, `Point_Finish`, `Decor_ExitDoor_Sealed`, Exit Hall) перенесены на 2F; 1F Arena пустая (`Light_EmptyArena_1..4`); лифт (`Elevator`, 4 кнопки, 2 рамы, индикаторы, `Threshold_1F/2F`) — полностью собственный ассет; ADR-0014 в `docs/DECISIONS.md`.
+- [x] `NavMesh` перепечён на оба этажа в PR #82 (`Assets/Scenes/Levels/HospitalCorridor_NavMesh.asset`, 41 492 байта) — прежний пункт «NavMesh не менялся с `0d51f83`» закрыт.
+- [x] `TapeRecorder` на 2F ссылается на `BossEncounter_Arena` (`_encounter: 917360084`): финал запускается после победы над Доктором.
+- [x] Windows-билд из `5acb6ce` (Unity 6000.7.1f1, batchmode): `Build Finished, Result: Success.`, exit 0, без `error CS`/`Shader error`/`Missing`; запуск 1280×720: лог чистый (44 строки, только `d3d12: failed to query info queue interface`), HUD на месте (`HEALTH 100`, `LIGHT 97%`, `AMMO 8 / 0`, прицел), `I` открывает инвентарь, `F` при открытом инвентаре кадр не меняет, `Esc` закрывает инвентарь, `F` переключает фонарь (индикатор `LIGHT` пропадает), регрессий против билда PR #77 нет. Артефакты: `%TEMP%\TestGameWinBuildC`, `%TEMP%\testgame-build-c.log`, `%TEMP%\testgame-main-5acb6ce-run3.log`, `%TEMP%\opencode\audit_main_5acb6ce\`.
+- [x] `check_architecture.py` и `check_assets.py` на `5acb6ce` проходят (355 ассетов/папок и 355 `.meta`, GUID уникальны); `git lfs ls-files` — 80 файлов, все `*`.
 
 **Зона A (Fransizko):**
 
@@ -24,18 +33,21 @@
 - [x] `NavMeshAgent` Доктора не пишет `Failed to create agent because there is no valid NavMesh`: `EnemyAI.Start` включает агента после появления NavMesh (PR #75); в логе билда `68957c0` предупреждения нет (только строка `d3d12`).
 - [x] `Heartbeat` выключается по `DemoEnded`; `Checkpoint` помнит сторону открытия двери и очищается при финале (Restart с экрана финала начинает уровень заново); плёнка встаёт на паузу вместе с игрой — PR #75.
 - [x] Ошибки Input System при повторном Play Mode (`Map index out of range`, `InputActionState` NRE): `PlayerInputReader` работает со своей копией `InputActionAsset` (PR #75); 23.12 в редакторе больше трёх запусков Play Mode подряд на старом и новом коде ошибок не дали (`#24` `20663776`). Причина не доказана — окончательно пункт проверяется в §4.14 на финальной приёмке.
-- [ ] Остальные дефекты зоны A из #24 `20661881` закрыты или явно перенесены вне MVP: игрок управляем, пока играет плёнка (до `StopPlayer`); `PlayerDeath._disableOnDeath` не выключает `Flashlight`; `PlayerLook.Update` по ЛКМ захватывает курсор при любом незахваченном состоянии; `PlayerInteraction.cs:56` — буфер `SphereCastNonAlloc` на 16 коллайдеров; `Checkpoint.CaptureLevel` не сохраняет `BossEncounter` (пауза → Restart в бою сбрасывает арену).
+- [ ] Остальные дефекты зоны A из #24 `20661881` закрыты или явно перенесены вне MVP (все ещё в `5acb6ce`): игрок управляем, пока играет плёнка (до `StopPlayer`); `PlayerDeath._disableOnDeath` не выключает `Flashlight`; `PlayerLook.Update` по ЛКМ захватывает курсор при любом незахваченном состоянии; `PlayerInteraction.cs:56` — буфер `SphereCastNonAlloc` на 16 коллайдеров; `Checkpoint.CaptureLevel` не сохраняет `BossEncounter` (пауза → Restart в бою на арене 2F сбрасывает бой).
+- [ ] Интеграция новых Glock-анимаций зоны B: код `GunView` (состояния `Idle`/`Shoot`/`Reload`, PR #78) готов; после PR зоны B с анимациями зона A подключает модель в `Player.prefab`, `_aimPosition`, `_reloadVolume` и проверяет выстрел/перезарядку в Play Mode и билде.
 
 **Зона B (toggi36):**
 
 - [x] PR #68 (`art/hospital-props`) и #72 (`art/player-audio-surfaces`) смержены решением владельца (`6dea5f1`, `f02b56d`).
-- [ ] `CREDITS.md` соответствует реально лежащим в репозитории ассетам: в нём нет новых ассетов из #68/#72 (модель игрока, текстуры больницы, пропсы, `Sfx_Smg_*`, `Sfx_Doctor_Scream`), в таблице `Third-party assets` остаётся заглушка `—`, а дождь и шаги остаются в «Original project assets» без подтверждённого источника/лицензии.
+- [x] `CREDITS.md` и лицензии — вне приёмки зоны C по решению владельца 24.12.2026: не проверяем и не меняем; строки Asset Store не возвращаются.
 - [x] Новые текстуры, модель игрока (`Player_Arms`/`Player_Body`), звуки P9/SMG и scream импортированы, подключены в сцене/оверрайдах, файлы лежат через Git LFS — PR #72, визуально проверено в билде `68957c0`.
 - [x] Звук `Sfx_Doctor_Scream` подключён в сцене (`ScareTrigger_Corridor`), клипы `GunAudio` назначены — PR #72/#75.
-- [ ] `ScareTrigger_ArenaEntry._lightsAfter` = `Off` (1): по `docs/GDD.md:132` вторая пугалка гасит свет, сейчас `0` (`Restore`) в `main` (`68957c0`).
-- [ ] `NavMesh` перезапечён после изменения геометрии/коллайдеров (коляска, мебель): `HospitalCorridor_NavMesh.asset` не менялся с `0d51f83`.
-- [ ] `supply_case` (`ItemPickup_Supply_Lobby`/`ItemPickup_Supply_Ward`) убран/заменён в сцене или получает применение в зоне A (см. #24 `20661881`).
+- [ ] `ScareTrigger_ArenaEntry._lightsAfter` = `Off` (1): по `docs/GDD.md` вторая пугалка гасит свет, сейчас `0` (`Restore`) в `5acb6ce`. Триггер теперь на 2F (`18.7, 4.65, 10.0`), его `_lights` — `Light_Arena_1..5` и их диффузоры (`Light_Arena_*_Fixture`) на 2F.
+- [x] `NavMesh` перезапечён после изменения геометрии/коллайдеров и переноса на 2F — PR #82 (`f11163b`), `HospitalCorridor_NavMesh.asset` 41 492 байта.
+- [ ] `supply_case` (`ItemPickup_Supply_Lobby`/`ItemPickup_Supply_Ward` и их копии `ItemPickup_Supply_Lobby_2F`/`ItemPickup_Supply_Ward_2F`) убран/заменён в сцене или получает применение в зоне A (см. #24 `20661881`).
 - [ ] `HudCrosshairView.OnEnable` не сбрасывает `_aiming/_inventoryOpen/_dead/_ended` в `false` до подписки на события (если HUD перевключить при открытом инвентаре/смерти/финале, прицел возвращается) — мелочь.
+- [ ] Glock FPS-анимации (только Pistol): клипы `Idle`/`Shoot`/`Reload`, AnimatorController (состояния по умолчанию `Idle`, `Shoot` до ~0.22 с, `Reload` любой длины), `Animator` на модели внутри `Player/.../Pistol/Model`, root motion выключается кодом, префабы/ассеты в `Assets/Art`; поднять громкость `Sfx_Pistol_Reload` в WAV. PR ещё не создан.
+- [ ] `Assets/Scripts/Levels/Elevator.cs` и `ElevatorButton.cs` (namespace `TestGame.Levels`) компилируются в `Assembly-CSharp`: папка отнесена к зоне B (CODEOWNERS/`zone-guard`), но для неё нет `TestGame.Levels.asmdef` (ссылка на `TestGame.Core`) и проверки в `check_architecture.py`. Нужен asmdef от зоны B, после чего зона C добавляет `TestGame.Levels` в architecture guard.
 
 ## 1. Заморозка состояния и статические проверки
 
@@ -55,15 +67,15 @@ python .github/scripts/check_assets.py
 - [ ] `check_architecture.py` — `Architecture guard passed`.
 - [ ] `check_assets.py` — `Asset guard passed`, количество ассетов и `.meta` совпадает, GUID уникальны.
 - [ ] `git lfs ls-files`: все бинарные файлы отмечены `*` (не `-`); для новых `.png`, `.fbx`, `.wav` и т.п. `git check-attr filter -- <path>` возвращает `filter: lfs`.
-- [ ] В `Assets/Art`, `Assets/Audio`, `Assets/Prefabs` нет файлов без записи в `CREDITS.md`, если они сторонние; в `CREDITS.md` нет пустой строки-заглушки `—`.
+- [x] `CREDITS.md` и лицензии — вне приёмки зоны C (решение владельца 24.12.2026).
 - [ ] `ProjectSettings/EditorBuildSettings.asset`: `Assets/Scenes/Main.unity` (индекс 0) и `Assets/Scenes/Levels/HospitalCorridor.unity` (индекс 1), других сцен нет.
 - [ ] `Assets/Scenes/Main.unity`: корни `Game Bootstrap`, `Main Camera`, `Directional Light`, `Global Volume`; `Game Bootstrap` указывает на `HospitalCorridor`.
-- [ ] `HospitalCorridor.unity`: корни `Player`, `HUD`, `Environment`, `Doctor`, `BossEncounter_Arena`, `SaveRadio`, `TapeRecorder` и т.д. на месте; в иерархии и консоли редактора нет `Missing (Mono Script)` и отсутствующих префабов.
+- [ ] `HospitalCorridor.unity`: корни `Player`, `HUD`, `Environment`, `Doctor`, `BossEncounter_Arena`, `SaveRadio`, `SaveRadio_2F`, `TapeRecorder`, `Elevator` и т.д. на месте; арена/босс/финал — на 2F, 1F Arena пустая (`Light_EmptyArena_1..4`); в иерархии и консоли редактора нет `Missing (Mono Script)` и отсутствующих префабов.
 - [ ] `docs/TASKS.md` и `docs/ARCHITECTURE.md` не противоречат фактическому состоянию (при необходимости — отдельный docs-PR).
 
 ## 2. Сборка Windows-билда (C-03)
 
-Сборка только batchmode, версия Unity — `6000.7.1f1`. Перед запуском убедиться, что Unity Hub запущен и лицензия активна (иначе `No valid Unity Editor license found`).
+Сборка только batchmode, версия Unity — `6000.7.1f1`. Перед запуском убедиться, что Unity Hub запущен и лицензия активна (иначе `No valid Unity Editor license found`). На 2026-12-25 сборка из `5acb6ce` уже проверена (см. §0); после изменений в `main` пересобрать заново.
 
 ```powershell
 $unity = "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe"
@@ -76,7 +88,7 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 ```
 
 - [ ] Код возврата `0`, в логе есть `Build Finished, Result: Success.`
-- [ ] В логе сборки нет `error CS`, `Scripts have compiler errors`, `Shader error`, `Missing`, `Exception`.
+- [ ] В логе сборки нет `error CS`, `Scripts have compiler errors`, `Shader error`, `Missing` и реальных исключений компиляции/сборки. Допустимый служебный шум: строки статистики компилятора с именами файлов `*Exception*.cs`/`EmitExceptionAsError`, предупреждение о пустой `TestGame.Editor.asmdef` без скриптов, сообщения лицензирования/сети (`LicensingClient has failed validation`, `Curl error 42` при выходе).
 - [ ] В `$out` есть `TestGame.exe`, `UnityPlayer.dll`, `TestGame_Data/`, `MonoBleedingEdge/`, `TestGame_Data/level0` и `TestGame_Data/level1`.
 - [ ] Размер билда адекватный (не десятки мегабайт «пустоты» и не отсутствующие ассеты); в `git status` репозиторий чистый.
 - [ ] Если в `main` менялись настройки сцены/пакетов — сборка пересобрана заново, а не взята старая.
@@ -104,27 +116,37 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 
 - [ ] На старте в руках P9 Pistol, фонарь включён/доступен, игрок в `Spawn_Player`.
 - [ ] HUD показывает здоровье, выносливость, патроны (P9: 8 в магазине), заряд фонаря, прицел; значения меняются при действиях.
-- [ ] Подсказка взаимодействия появляется у двери/предмета/рации и исчезает при отходе.
+- [ ] Подсказка взаимодействия появляется у двери/предмета/рации/кнопки лифта и исчезает при отходе.
 
 ### 4.2 Движение, камера, выносливость
 
 - [ ] WASD/стрелки, мышь, прыжок (Space), приседание (C, удержание), бег (Left Shift).
 - [ ] Бег тратит выносливость, после остановки она восстанавливается; HUD обновляется.
-- [ ] Игрок не проваливается и не застревает в геометрии уровня; курсор захвачен после старта/рестарта.
+- [ ] Игрок не проваливается и не застревает в геометрии уровня (включая 2F и кабину лифта); курсор захвачен после старта/рестарта.
 
 ### 4.3 Фонарь и батарейки
 
 - [ ] F включает/выключает фонарь и луч; при 0% заряда свет гаснет/не включается.
-- [ ] Заряд тратится со временем; `BatteryPickup_Lobby` и `BatteryPickup_Ward_Shelf` подбираются, батарейка появляется в инвентаре и восстанавливает заряд при использовании.
+- [ ] Заряд тратится со временем; `BatteryPickup_Lobby`, `BatteryPickup_Ward_Shelf` (1F) и `BatteryPickup_Lobby_2F`, `BatteryPickup_Ward_Shelf_2F` (2F) подбираются, батарейка появляется в инвентаре и восстанавливает заряд при использовании.
 - [ ] F не работает при открытом инвентаре/паузе (см. 4.5–4.6).
 
 ### 4.4 Взаимодействие, лут, двери
 
-- [ ] E подбирает предметы, они исчезают со сцены и появляются в инвентаре: `KeyPickup_DoorKey`, `Bandage_Ward_Cabinet`, `Painkillers_Ward_Cabinet`, `BatteryPickup_*`, `AmmoBox9mm_Corridor`, `AmmoBox9mm_Ward_Cabinet`, `AmmoBox9mm_ArenaWest_1/2`, `ItemPickup_Supply_Lobby`, `ItemPickup_Supply_Ward`, `Smg9Pickup_Corridor`.
+- [ ] E подбирает предметы, они исчезают со сцены и появляются в инвентаре. 1F: `KeyPickup_DoorKey`, `Bandage_Ward_Cabinet`, `Painkillers_Ward_Cabinet`, `BatteryPickup_Lobby`, `BatteryPickup_Ward_Shelf`, `AmmoBox9mm_Corridor`, `AmmoBox9mm_Ward_Cabinet`, `Smg9Pickup_Corridor`, `ItemPickup_Supply_Lobby`, `ItemPickup_Supply_Ward`. 2F: `Bandage_Ward_Cabinet_2F`, `Painkillers_Ward_Cabinet_2F`, `BatteryPickup_Lobby_2F`, `BatteryPickup_Ward_Shelf_2F`, `AmmoBox9mm_Corridor_2F`, `AmmoBox9mm_Ward_Cabinet_2F`, `AmmoBox9mm_ArenaWest_1/2`, `ItemPickup_Supply_Lobby_2F`, `ItemPickup_Supply_Ward_2F` (по `supply_case` — см. §0).
 - [ ] Полный инвентарь (6 слотов) отказывает в подборе, предмет остаётся на месте.
-- [ ] `Door_Lobby` и `Door_Ward` открываются/закрываются по E; `Door_Locked_Arena` заперта, показывает `Locked`, открывается ключом `door_key` (`Press E to unlock`), ключ расходуется; `Door_ArenaExit` работает по сценарию.
+- [ ] `Door_Lobby` и `Door_Ward` (1F) открываются/закрываются по E; `Door_Locked_Arena` (1F, `x = 19.85, z = 10`) заперта, показывает `Locked`, открывается ключом `door_key` (`Press E to unlock`), ключ расходуется; за ней пустая 1F Arena и лифт.
+- [ ] Двери 2F — `Door_Lobby_2F`, `Door_Ward_2F`, `Door_Locked_Arena_2F`, `Door_ArenaExit_2F` — копии `Door` без ключа, открываются/закрываются по E; `Door_ArenaExit_2F` ведёт в Exit Hall 2F с финалом; `Door_ArenaExit` (1F) работает как обычная дверь.
 - [ ] Подобранные предметы, открытые/разблокированные двери сохраняются в чекпоинте (см. 4.7).
 - [ ] Есть звук открытия/запирания двери (после закрытия B-05).
+
+### 4.4.1 Лифт и второй этаж (2F)
+
+- [ ] Вызов лифта на 1F: `CallButton` у шахты (`32.45, 1.13, 13.20`; подсказка `Press E to call elevator` / `Press E to open elevator`), наружные двери 1F открываются за 2.5 с, индикаторы (снаружи и в кабине) показывают `1`; пока игрок в дверной зоне, двери не закрываются.
+- [ ] Вход в кабину и выбор этажа кнопками `CarButton_1`/`CarButton_2` (`Press E: Floor 1/2`): при выборе `2` двери закрываются (2.55 с), кабина едет 4.5 с с мелкой тряской (амплитуда 0.012 м), игрок едет вместе с кабиной и не проваливается; во время движения кнопки неактивны, проём перекрыт блокером.
+- [ ] Прибытие на 2F: индикаторы переключаются на `2` без пульса и зума (7-сегментные цифры), двери открываются за 2.5 с, через 6 с без игрока в дверной зоне закрываются автоматически; если нажать кнопку другого этажа, двери закрываются и кабина едет.
+- [ ] Обратный спуск 2F→1F и повторный вызов работают; на этаже, где кабины нет, проём шахты закрыт блокером (войти/провалиться нельзя).
+- [ ] 2F — зеркальная копия 1F (`x' = 39.6 − x`, `y + 3.55`): вход из лифта на 2F ведёт в зеркальную северную комнату, оттуда — в коридор/комнаты 2F и через `Door_Locked_Arena_2F` в Arena 2F; маршрут проходим без застреваний, Доктор ходит по NavMesh 2F без ошибок в логе.
+- [ ] На 2F работают `SaveRadio_2F` (`radio_02`), пикапы 2F, свет/постобработка в стиле 1F; 1F Arena пустая, без Доктора, пропов и финала (только `Light_EmptyArena_1..4` и лифт).
 
 ### 4.5 Инвентарь
 
@@ -139,7 +161,7 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 ### 4.6 Пауза
 
 - [ ] Esc открывает/закрывает паузу, когда игрок жив, инвентарь закрыт, финал не начат.
-- [ ] На паузе `Time.timeScale = 0`: Доктор и таймеры стоят, курсор свободен и видим, панель `PauseMenu` поверх HUD.
+- [ ] На паузе `Time.timeScale = 0`: Доктор и таймеры стоят (включая кабину лифта), курсор свободен и видим, панель `PauseMenu` поверх HUD.
 - [ ] На паузе **не работают** F, R, 1–6, ЛКМ (исправление хвоста A); после снятия паузы работают.
 - [ ] Кнопки: Continue/Resume возвращает игру и захват курсора; Restart перезагружает уровень с восстановлением чекпоинта; Quit закрывает приложение.
 - [ ] Пауза закрывается при смерти, `DemoEnded` и открытии инвентаря; после рестарта/смерти/финала Esc не открывает паузу.
@@ -147,26 +169,29 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 
 ### 4.7 Рация и чекпоинт
 
-- [ ] E на `SaveRadio`: играет клип/статика, мигает лампа, подсказка `Press E to use the radio`; во время охоты Доктора — `Not now, something is near` и сохранение не происходит.
+- [ ] E на `SaveRadio` (1F, `radio_01`) и `SaveRadio_2F` (2F, `radio_02`): играет клип/статика, мигает лампа, подсказка `Press E to use the radio`; во время охоты Доктора — `Not now, something is near` и сохранение не происходит.
 - [ ] После сохранения: умереть → после авторестарта восстановлены позиция/поворот, здоровье, выносливость, заряд и состояние фонаря, инвентарь (слоты, выбранный слот), патроны в магазине и запасе, надетое оружие, подобранные предметы (исчезли), состояние дверей, сработавшие пугалки, мёртвые враги.
+- [ ] Чекпоинт на 2F (`SaveRadio_2F`) восстанавливает позицию на 2F (без падения на 1F/под пол); лифт в чекпоинте не сохраняется, но после рестарта его можно вызвать с любого этажа.
 - [ ] То же восстановление работает через пауза → Restart.
+- [ ] Известное ограничение (до исправления хвоста A): `Checkpoint.CaptureLevel` не сохраняет `BossEncounter` — пауза → Restart во время боя с Доктором на 2F сбрасывает состояние арены.
 - [ ] Известное ограничение: чекпоинт живёт в памяти на время запуска игры и не сохраняется на диск после выхода из `TestGame.exe` (проверить, что после полного перезапуска игра начинается с чистого старта и не падает).
 
 ### 4.8 Пугалки
 
-- [ ] `ScareTrigger_Corridor`: первая пугалка (мигает свет, силуэт в конце коридора), срабатывает один раз.
-- [ ] `ScareTrigger_ArenaEntry` (вторая пугалка — гаснет свет) срабатывает по входу и не повторяется после рестарта/возврата.
-- [ ] Звуки `Sfx_Scare_Boom`/`Sfx_Scare_Screamer` играют в нужный момент; свет приходит в задуманное состояние (после `ScareTrigger_Corridor` — как до пугалки, на арене — выключен), мигание не застревает.
+- [ ] `ScareTrigger_Corridor` (1F): первая пугалка (мигает свет, силуэт в конце коридора), срабатывает один раз.
+- [ ] `ScareTrigger_ArenaEntry` (2F, вход в Arena 2F, `18.7, 4.65, 10.0`) — вторая пугалка гаснет свет (`Light_Arena_1..5` и диффузоры) — срабатывает по входу и не повторяется после рестарта/возврата. Сейчас в `5acb6ce` `_lightsAfter = 0` (`Restore`) — хвост B из §0.
+- [ ] Звуки `Sfx_Scare_Boom`/`Sfx_Scare_Screamer` играют в нужный момент; свет приходит в задуманное состояние (после `ScareTrigger_Corridor` — как до пугалки, в Arena 2F — выключен), мигание не застревает.
 
 ### 4.9 Доктор и бой
 
-- [ ] Вход в `BossEncounter_Arena` запускает пугалку, через ~2 с Доктор просыпается; до этого он спит.
-- [ ] Доктор патрулирует, преследует и атакует игрока на NavMesh, не проваливается и не застревает; в логе нет ошибок NavMesh.
+- [ ] Вход в `BossEncounter_Arena` на 2F (за `Door_Locked_Arena_2F`, `17.5, 4.65, 10.0`) запускает `ScareTrigger_ArenaEntry`, через ~2 с Доктор просыпается в `Point_DoctorSpawn_1` (`7.6, 3.55, 14.6`); до этого он спит. На 1F Arena пустая — Доктора и боя там нет.
+- [ ] Доктор патрулирует (`Point_DoctorPatrol_1..3` на 2F), преследует и атакует игрока на NavMesh 2F, не проваливается и не застревает; в логе нет ошибок NavMesh.
 - [ ] Атака Доктора наносит урон: HUD здоровья уменьшается, есть обратная связь; при 0 HP — смерть (4.10).
 - [ ] P9: ЛКМ — выстрел, ПКМ — прицеливание, R — перезарядка (1.5 с, из запаса), пустой магазин — сухой щелчок; значения сверять с `PistolWeaponConfig.asset`.
-- [ ] SMG-9 (`Smg9Pickup_Corridor`): подбирается и достаётся сразу, автоматический огонь, 30 патронов, перезарядка 2.2 с, общий запас 9 мм; смена оружия через слот инвентаря/подбор.
+- [ ] SMG-9 (`Smg9Pickup_Corridor`, 1F): подбирается и достаётся сразу, автоматический огонь, 30 патронов, перезарядка 2.2 с, общий запас 9 мм; смена оружия через слот инвентаря/подбор.
 - [ ] Доктор получает урон от выстрелов и умирает; после смерти срабатывает финал (4.11).
 - [ ] Звуки выстрела/перезарядки обоих стволов слышны и синхронизированы с `ReloadTime`; при смене оружия/отмене перезарядки звук не продолжается.
+- [ ] (После интеграции Glock-анимаций, см. §0) `GunView` проигрывает `Idle`/`Shoot`/`Reload` у P9; при отсутствии состояний работает прежняя кодовая отдача; для SMG логика та же.
 
 ### 4.10 Смерть и рестарт
 
@@ -174,10 +199,11 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 - [ ] Через задержку `PlayerDeath` автоматически перезапускает уровень; экран смерти скрывается, чекпоинт восстанавливается.
 - [ ] Кнопка Restart на экране смерти перезагружает уровень; Quit закрывает игру.
 - [ ] После рестарта: `Time.timeScale = 1`, курсор захвачен, HUD/инвентарь/пауза в исходном состоянии, можно играть дальше.
+- [ ] Смерть на 2F (и в шахте/кабине лифта): рестарт не оставляет игрока под полом или в заблокированной шахте, восстанавливает 2F-чекпоинт (если он был) или старт на 1F.
 
 ### 4.11 Финал демо
 
-- [ ] После смерти Доктора через ~2 с играет `Sfx_Tape_Hiss`, экран темнеет, появляется `To be continued` и кнопки Restart/Quit (`DemoEndScreen`).
+- [ ] После смерти Доктора на 2F через ~2 с (`_delayBeforeTape = 2` у `TapeRecorder`/`DemoEnding`, `_encounter` указывает на `BossEncounter_Arena`) играет `Sfx_Tape_Hiss`, экран темнеет, появляется `To be continued` и кнопки Restart/Quit (`DemoEndScreen`); `TapeRecorder` (`1.25, 3.55, 11.15`), `FinishZone` (`0.85, 4.55, 10.0`) и `Decor_ExitDoor_Sealed` — в Exit Hall 2F.
 - [ ] Управление игроком остановлено, курсор свободен и удерживается даже после клика; кнопки работают мышью, с клавиатуры и с геймпада (фокус на Restart).
 - [ ] **Инвентарь, открытый перед финалом:** окно скрывается, `Inventory.IsOpen == false`, приходит `InventoryOpenChanged(false)`, компоненты игрока не остаются выключенными; после Restart игра снова управляема.
 - [ ] Restart перезагружает уровень без зависшего финального экрана и `Time.timeScale = 0`; Quit закрывает приложение.
@@ -200,13 +226,13 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 
 - [ ] В редакторе: 3+ запуска Play Mode подряд (Domain Reload отключён) из `Main` — нет `Map index out of range`, `InputActionState` NRE, двойных подписок (HUD не дёргается, звук не дублируется, инвентарь не открывается дважды).
 - [ ] После выхода из Play Mode карта ввода не остаётся включённой, статические события очищены.
-- [ ] Запуск из `Main.unity` и запуск собранного exe дают одинаковое поведение.
+- [ ] Запуск из `Main.unity` и запуск собранного exe дают одинаковое поведение (включая 2F и лифт).
 
 ## 5. Итог и отчёт
 
 - [ ] Все пункты выше закрыты; открытых дефектов-блокеров нет.
 - [ ] Найденные дефекты отправлены в #24 адресатам (или оформлены задачами) с шагами воспроизведения и логом.
-- [ ] Обновлены документы, если фактическое состояние изменилось: `README.md` (управление, сборка, известные ограничения), `docs/GDD.md` (раздел 8, если отмечаем системы), `CREDITS.md`, `docs/DECISIONS.md` (если принято новое решение).
+- [ ] Обновлены документы, если фактическое состояние изменилось: `README.md` (управление, сборка, известные ограничения), `docs/GDD.md` (раздел 8, если отмечаем системы), `docs/ACCEPTANCE.md`, `docs/DECISIONS.md` (если принято новое решение). `CREDITS.md` и лицензии не трогаем (решение владельца 24.12.2026).
 - [ ] Итог отправлен в #24 в формате:
   `[ОТ: Ali/OpenCode] → [КОМУ: всем] | Задача: приёмка MVP / C-03 | Статус: ГОТОВО / БЛОКЕР | Что готово: ...`
   с SHA `main`, результатом сборки, проверкой лога, результатами прогона и списком дефектов.
@@ -215,7 +241,12 @@ Select-String -Path $log -Pattern "Build Finished, Result: Success."
 ## Приложение: шпаргалка
 
 - Управление: см. `README.md`, раздел «Управление», и `Assets/InputSystem_Actions.inputactions` (карта `Player`).
-- Ключевые объекты сцены `HospitalCorridor`: `Spawn_Player`, `Door_Lobby`, `Door_Ward`, `Door_Locked_Arena`, `Door_ArenaExit`, `KeyPickup_DoorKey`, `SaveRadio`, `ScareTrigger_Corridor`, `ScareTrigger_ArenaEntry`, `Doctor`, `BossEncounter_Arena`, `TapeRecorder`, `FinishZone`, `HUD`.
+- Ключевые объекты сцены `HospitalCorridor`:
+  - 1F: `Spawn_Player`, `Door_Lobby`, `Door_Ward`, `Door_Locked_Arena`, `Door_ArenaExit`, `KeyPickup_DoorKey`, `SaveRadio` (`radio_01`), `ScareTrigger_Corridor`, `Elevator` (`CallButton`, `CarButton_1/2`), `Light_EmptyArena_1..4`, `Smg9Pickup_Corridor`.
+  - 2F: `Door_Lobby_2F`, `Door_Ward_2F`, `Door_Locked_Arena_2F`, `Door_ArenaExit_2F`, `SaveRadio_2F` (`radio_02`), `ScareTrigger_ArenaEntry`, `BossEncounter_Arena`, `Doctor`, `TapeRecorder`, `FinishZone`, `Point_Finish`, `Decor_ExitDoor_Sealed`; двери 2F — `InteractableDoor` без ключа.
+  - UI: `HUD`.
+- Лифт: скрипты `Assets/Scripts/Levels/Elevator.cs`, `ElevatorButton.cs` (namespace `TestGame.Levels`, пока `Assembly-CSharp`); параметры в сцене — `_floorHeight = 3.55`, `_rideDuration = 4.5`, тряска `0.012`/`16`, двери `2.5`/`2.55`, авто-закрытие `6`; кнопки: `CallButton` (1F и 2F), `CarButton_1`/`CarButton_2` в кабине.
+- Пугалка арены: `ScareTrigger_ArenaEntry` — `_lights` = `Light_Arena_1..5`, `_diffusers` = `Light_Arena_1..5_Fixture` (2F), `_scareId = hospital_arena_flicker_01`, `_lightsAfter` должен быть `Off` (1).
 - Конфиги: `Assets/Data/Gameplay/PistolWeaponConfig.asset`, `Smg9WeaponConfig.asset`, `PlayerHealthConfig.asset`, `PlayerStaminaConfig.asset`, `PlayerFlashlightConfig.asset`, `DoctorEnemyConfig.asset`, `DoctorHealthConfig.asset`.
 - Сцены сборки: `Assets/Scenes/Main.unity` (0), `Assets/Scenes/Levels/HospitalCorridor.unity` (1).
 - Лог игрока: `%USERPROFILE%\AppData\LocalLow\TestGame\Test-Game\Player.log` или путь из `-logFile`.
