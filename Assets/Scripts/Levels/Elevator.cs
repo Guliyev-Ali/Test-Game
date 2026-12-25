@@ -32,8 +32,8 @@ namespace TestGame.Levels
 
         private const string DoorsOpenClip = "Elevator_DoorsOpen";
         private const string DoorsCloseClip = "Elevator_DoorsClose";
-        private const float InactiveDigitScale = 0.01f;
-        private const float PulseSpeed = 4f;
+        private const float InactiveDigitScale = 0f;
+        private const float ActiveDigitScale = 1f;
 
         [Header("Car")]
         [SerializeField] private Transform _carPivot;
@@ -70,7 +70,6 @@ namespace TestGame.Levels
         private float _moveDuration;
         private float _moveElapsed;
         private Vector3 _lastCarPos;
-        private float _pulseTime;
         private CharacterController _player;
 
         public State CurrentState => _state;
@@ -97,7 +96,6 @@ namespace TestGame.Levels
         {
             if (_carPivot == null) return;
 
-            _pulseTime += Time.deltaTime;
             _stateTime += Time.deltaTime;
 
             switch (_state)
@@ -289,9 +287,10 @@ namespace TestGame.Levels
         {
             if (_frames == null) return;
             int shown = _state == State.Moving ? _targetFloor : _currentFloor;
-            float pulse = 0.9f + 0.1f * (0.5f + 0.5f * Mathf.Sin(_pulseTime * PulseSpeed));
-            float scale1 = shown == 0 ? pulse : InactiveDigitScale;
-            float scale2 = shown == 1 ? pulse : InactiveDigitScale;
+            // The floor digit is a steady 7-segment display: the active digit stays at full
+            // size, the other one is hidden. No scaling pulse or zoom when the floor changes.
+            float scale1 = shown == 0 ? ActiveDigitScale : InactiveDigitScale;
+            float scale2 = shown == 1 ? ActiveDigitScale : InactiveDigitScale;
             if (_carDigit1 != null) _carDigit1.localScale = new Vector3(scale1, scale1, scale1);
             if (_carDigit2 != null) _carDigit2.localScale = new Vector3(scale2, scale2, scale2);
             for (int i = 0; i < _frames.Length; i++)
