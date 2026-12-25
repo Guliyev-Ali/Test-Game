@@ -55,7 +55,7 @@ git switch -c <type>/<short-name>
 
 ## 3. Код
 
-- Язык: C#. Неймспейсы: `TestGame.Core`, `TestGame.Gameplay`, `TestGame.UI`, `TestGame.Editor`.
+- Язык: C#. Неймспейсы: `TestGame.Core`, `TestGame.Gameplay`, `TestGame.UI`, `TestGame.Levels`, `TestGame.Editor`.
 - Один публичный класс = один файл с тем же именем.
 - Поля, которые видны в инспекторе: `[SerializeField] private`, не `public`.
 - Не вызывай `FindObjectOfType` / `GameObject.Find` в `Update`; кэшируй ссылки.
@@ -64,6 +64,7 @@ git switch -c <type>/<short-name>
   - `TestGame.Gameplay` (`Assets/Scripts/Gameplay/TestGame.Gameplay.asmdef`) — ссылается только на `TestGame.Core` и `Unity.InputSystem`; **нельзя** `TestGame.UI`, `UnityEngine.UI`, `TMPro`, `Unity.TextMeshPro`;
   - `TestGame.UI` (`Assets/Scripts/UI/TestGame.UI.asmdef`) — ссылается на `TestGame.Core`, `UnityEngine.UI`, `Unity.InputSystem`; **нельзя** `TestGame.Gameplay`;
   - `TestGame.Editor` (`Assets/Scripts/Editor/TestGame.Editor.asmdef`) — только Editor.
+  - `Assets/Scripts/Levels/**` (зона B, `TestGame.Levels`: `Elevator.cs`, `ElevatorButton.cs`) пока компилируется в `Assembly-CSharp`; `TestGame.Levels.asmdef` со ссылкой на `TestGame.Core` — отдельным PR зоны B, после чего зона C добавляет сборку в `docs/ARCHITECTURE.md` и `check_architecture.py`.
   - Менять состав ссылок в asmdef — только отдельным PR по согласованию и с записью в `docs/DECISIONS.md`.
 - **UI и Gameplay не зависят друг от друга напрямую.** Gameplay влияет на UI только через контракты и события в `Assets/Scripts/Core/Contracts/` (например, `HealthChanged`, `AmmoChanged`). Если для задачи нужно, чтобы UI реагировал иначе:
   - не лезь в `Assets/Scripts/UI`, `Assets/Prefabs/UI` и не используй `UnityEngine.UI` / `TestGame.UI` из Gameplay;

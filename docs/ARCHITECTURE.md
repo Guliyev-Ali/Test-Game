@@ -17,7 +17,7 @@
 | Зона | Роль | Владелец | Основные файлы и папки |
 |------|------|----------|------------------------|
 | **A** | Gameplay / Systems | `Fransizko` | `Assets/Scripts/Gameplay/**`, `Assets/Prefabs/Gameplay/**`, `Assets/Data/Gameplay/**` |
-| **B** | UI / Content / Levels | `toggi36` | `Assets/Scripts/UI/**`, `Assets/Prefabs/UI/**`, `Assets/Scenes/Levels/**`, `Assets/Art/**`, `Assets/Audio/**` |
+| **B** | UI / Content / Levels | `toggi36` | `Assets/Scripts/UI/**`, `Assets/Scripts/Levels/**`, `Assets/Prefabs/UI/**`, `Assets/Scenes/Levels/**`, `Assets/Art/**`, `Assets/Audio/**` |
 | **C** | Core / Build / Integration | `Guliyev-Ali` | `Assets/Scripts/Core/**`, `Assets/Scripts/Editor/**`, `Assets/Settings/**`, `Assets/Scenes/Main.unity`, `Packages/**`, `ProjectSettings/**`, `.github/**` |
 | **Все** | Документация и договорённости | все | `AGENTS.md`, `docs/**` — отдельным PR, желательно с апрувом напарника |
 
@@ -58,6 +58,7 @@ Assets/
       TestGame.Gameplay.asmdef
     UI/               HUD, меню, презентеры
       TestGame.UI.asmdef
+    Levels/           логика этажей и лифта: Elevator.cs, ElevatorButton.cs (namespace TestGame.Levels)
     Editor/           редакторные инструменты и валидаторы
       TestGame.Editor.asmdef
   Settings/           URP-ассеты, volume-профили, renderer'ы (зона C)
@@ -90,6 +91,8 @@ Core  ←  Gameplay
 | `TestGame.Gameplay` | `Assets/Scripts/Gameplay/TestGame.Gameplay.asmdef` | `TestGame.Core`, `Unity.InputSystem` | `TestGame.UI`, `UnityEngine.UI`, `TMPro`, `TestGame.Editor` |
 | `TestGame.UI` | `Assets/Scripts/UI/TestGame.UI.asmdef` | `TestGame.Core`, `UnityEngine.UI`, `Unity.InputSystem` | `TestGame.Gameplay`, `TestGame.Editor` |
 | `TestGame.Editor` | `Assets/Scripts/Editor/TestGame.Editor.asmdef` | `TestGame.Core`, `TestGame.Gameplay`, `TestGame.UI`, `Unity.InputSystem` | только Editor-платформа |
+
+Скрипты этажей и лифта (`Assets/Scripts/Levels/**`, зона B, namespace `TestGame.Levels`) пока компилируются в `Assembly-CSharp`: отдельного asmdef у папки нет. После появления `Assets/Scripts/Levels/TestGame.Levels.asmdef` (ссылка на `TestGame.Core`) сборка добавляется в таблицу выше и в проверку `.github/scripts/check_architecture.py`.
 
 Важно: **физическое расположение файла в папке Gameplay не гарантирует, что код не про UI.** Если код в `Scripts/Gameplay` пытается использовать `TestGame.UI` или `UnityEngine.UI`, сборка не скомпилируется. Если нужно повлиять на UI — только событие/контракт из `Core`, а изменение контракта проходит через зону C и ревью владельца UI.
 
@@ -134,7 +137,7 @@ Core  ←  Gameplay
 
 ## 6. Соглашения по коду
 
-- Неймспейсы: `TestGame.Core`, `TestGame.Gameplay`, `TestGame.UI`, `TestGame.Editor`.
+- Неймспейсы: `TestGame.Core`, `TestGame.Gameplay`, `TestGame.UI`, `TestGame.Levels`, `TestGame.Editor`.
 - Один публичный класс = один файл с тем же именем. Имена файлов и классов — на английском.
 - Инспекторные поля: `[SerializeField] private`.
 - Не вызывай `FindObjectOfType`, `FindFirstObjectByType`, `GameObject.Find` в `Update` — кэшируй ссылки в `Awake`/`Start` или передавай через `[SerializeField]`.
