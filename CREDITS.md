@@ -11,7 +11,7 @@ may be added.
 
 | Asset | Author | Source | License |
 |-------|--------|--------|---------|
-| Elevator model — `Assets/Art/Models/Elevator/Elevator_Car.fbx`, `Elevator_Frame.fbx` (reworked from `ElevatorAnimation.glb`: mirror removed, panel with two floor buttons, display, floor and lighting rebuilt for the hospital style; door clips re-baked as `Assets/Art/Animations/Elevator/*.anim`) | lhaegy.fu | [Sketchfab — "Simple Elevator with Animation"](https://sketchfab.com/3d-models/none-770488a2f94a453fb90a7445bda63cd0) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| — (нет сторонних ассетов) | — | — | — |
 
 ## Original project assets
 
@@ -23,3 +23,4 @@ These assets were made for the project and are covered by `LICENSE-ASSETS`.
 | `Assets/Audio/Ambience/Ambient_Rain_Loop.wav`, `Assets/Audio/SFX/Sfx_Footstep_1..8.wav` — rain loop and footsteps (provided as `Rain-Sounds-15-seconds-soundtrack.m4a`, `Sound-Effects-Footsteps.m4a`; converted to 44.1 kHz WAV: rain is stereo, normalized, seamless 12.4 s loop; footsteps are 8 mono 0.46 s clips) | участник команды (файлы предоставлены владельцем проекта) | этот репозиторий | `LICENSE-ASSETS` |
 | `Assets/Art/UI/*.png` — `UiWhite`, `UiPanel`, `UiCrosshair` (procedurally generated UI sprites) | Тогги (зона B) | этот репозиторий | `LICENSE-ASSETS` |
 | `Assets/Art/Models/HospitalProps/*.fbx`, `Assets/Art/Textures/HospitalProps/*.png`, `Assets/Art/Materials/HospitalProps/*.mat`, `Assets/Art/Prefabs/Props/HospitalBed.prefab`, `IVStand.prefab` — hospital bed and IV stand (made from scratch in Blender; 2048 px PBR textures, 1024 px for the clear IV parts) | участник команды (файлы предоставлены владельцем проекта) | этот репозиторий | `LICENSE-ASSETS` |
+| `Assets/Art/Models/Elevator/Elevator_Car.fbx`, `Elevator_Frame.fbx`, `Assets/Art/Animations/Elevator/*.anim`, `Assets/Art/Textures/Elevator/*`, `Assets/Art/Materials/Elevator/*` — hospital elevator: car, frame, sliding doors, two-button panel, floor indicators, call button, worn scratched steel and chipped digits (geometry, animations and textures generated procedurally from scratch, no third-party model or animation data) | Тогги (зона B) | этот репозиторий | `LICENSE-ASSETS` |
