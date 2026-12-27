@@ -18,6 +18,7 @@
 - **C-04 — CI-проверки ассетов.** Добавить в `.github` проверку: у каждого ассета и папки в `Assets/` есть `.meta`, GUID уникальны, в `Assets/` нет временных файлов. Без секретов и лицензии Unity.
 - **C-05 — Input actions фонаря и перезарядки.** Добавить в `Assets/InputSystem_Actions.inputactions` (карта `Player`) действия `Flashlight` (F) и `Reload` (R); существующие действия не переименовывать и не ломать. Нужно до A-02 и A-05.
 - **C-06 — Пакет `com.unity.ai.navigation`.** Добавить пакет в `Packages/manifest.json` (версия под Unity 6000.7.1f1), проверить компиляцию. Нужно до A-07; настройка NavMesh на уровне — зона B по договорённости с A.
+- **C-07 — Контракт выброса предмета.** Добавить в `Assets/Scripts/Core/Contracts/GameEvents.cs` событие `InventorySlotDropRequested` (`Action<int>`, индекс 0–5), метод `RaiseInventorySlotDropRequested(int)` и сброс в `Reset()`; описать в `docs/ARCHITECTURE.md`. Нужно до A-10 и B-06.
 
 ## Gameplay (зона A)
 
