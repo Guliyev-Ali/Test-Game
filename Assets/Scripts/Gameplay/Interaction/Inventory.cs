@@ -10,7 +10,8 @@ namespace TestGame.Gameplay
     /// new items. I or Tab opens and closes it: while it is open the player stands still, cannot shoot and gets the
     /// mouse cursor to click slots (the window itself is UI, zone B). Number keys 1-6 select a slot and use what is in it through the <see cref="IInventoryItemUser"/>
     /// components on the same object (medicine heals, a battery goes into the flashlight, a weapon is drawn).
-    /// Keys and ammo are used by doors and guns directly. Reports to the UI through
+    /// Keys and ammo are used by doors and guns directly. The open window can also throw a slot out onto the floor
+    /// (see <see cref="DropSlot"/>). Reports to the UI through
     /// <see cref="GameEvents.InventoryChanged"/>.
     /// </summary>
     public sealed class Inventory : MonoBehaviour
@@ -45,6 +46,8 @@ namespace TestGame.Gameplay
         [SerializeField] private bool _pauseWhileOpen;
         [Tooltip("Items the player starts with, for example the pistol.")]
         [SerializeField] private StartItem[] _startItems = Array.Empty<StartItem>();
+        [Tooltip("How dropped items look when the level has no pickup of the same item, for example the pistol.")]
+        [SerializeField] private ItemPickup[] _dropLooks = Array.Empty<ItemPickup>();
 
         // Ready before any Awake: other components on the player may ask for counts in their OnEnable.
         private readonly Slot[] _slots = CreateSlots();
@@ -85,6 +88,7 @@ namespace TestGame.Gameplay
             if (_health != null)
                 _health.Died += OnDied;
             GameEvents.InventorySlotUseRequested += OnSlotUseRequested;
+            GameEvents.InventorySlotDropRequested += OnSlotDropRequested;
             GameEvents.InventoryCloseRequested += OnCloseRequested;
         }
 
@@ -93,6 +97,7 @@ namespace TestGame.Gameplay
             if (_health != null)
                 _health.Died -= OnDied;
             GameEvents.InventorySlotUseRequested -= OnSlotUseRequested;
+            GameEvents.InventorySlotDropRequested -= OnSlotDropRequested;
             GameEvents.InventoryCloseRequested -= OnCloseRequested;
             SetOpen(false);
         }
@@ -108,6 +113,8 @@ namespace TestGame.Gameplay
             Select(index);
             UseSlot(index);
         }
+
+        private void OnSlotDropRequested(int index) => DropSlot(index);
 
         private void OnCloseRequested() => SetOpen(false);
 
@@ -339,6 +346,29 @@ namespace TestGame.Gameplay
 
             return false;
         }
+
+        /// <summary>
+        /// Throws the whole stack out: it lies on the floor in front of the player as one pickup. Only while the
+        /// inventory is open. Returns false for an empty slot or a wrong index; then nothing changes.
+        /// </summary>
+        public bool DropSlot(int index)
+        {
+            if (!IsOpen || index < 0 || index >= SlotCount || _slots[index].IsEmpty)
+                return false;
+
+            Slot slot = _slots[index];
+            InventorySlot item = GetSlot(index);
+            if (!DroppedItem.TryDrop(transform, item, slot.MaxStack, _dropLooks))
+                return false;
+
+            Clear(slot);
+            Changed?.Invoke(item.ItemId);
+            Report();
+            return true;
+        }
+
+        /// <summary>How items without a pickup in the level look on the floor, for loading a save.</summary>
+        internal IReadOnlyList<ItemPickup> DropLooks => _dropLooks;
 
         /// <summary>Stack limit of the slot, for saving.</summary>
         internal int MaxStackAt(int index) => index >= 0 && index < SlotCount ? _slots[index].MaxStack : 1;
