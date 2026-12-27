@@ -26,19 +26,27 @@ namespace TestGame.Gameplay
 
         public string EquippedItemId => _equipped != null ? _equipped.Config.ItemId : string.Empty;
 
-        private void OnEnable()
+        // Not in OnEnable: the open inventory turns this component off, and a weapon can be dropped from there.
+        private void Awake()
         {
             if (_inventory != null)
                 _inventory.Changed += OnInventoryChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (_inventory != null)
+                _inventory.Changed -= OnInventoryChanged;
+        }
+
+        private void OnEnable()
+        {
             if (_equipped != null)
                 SetDrawn(_equipped, true);
         }
 
         private void OnDisable()
         {
-            if (_inventory != null)
-                _inventory.Changed -= OnInventoryChanged;
-
             // Death or a cutscene: nothing can fire, but the drawn gun stays in view.
             foreach (Gun gun in _guns)
             {
@@ -83,14 +91,19 @@ namespace TestGame.Gameplay
         private void OnInventoryChanged(string itemId)
         {
             Gun picked = Find(itemId);
-            if (picked != null && picked != _equipped && Owns(picked))
+            if (isActiveAndEnabled && picked != null && picked != _equipped && Owns(picked))
             {
                 Equip(picked, force: false);
                 return;
             }
 
-            if (_equipped != null && !Owns(_equipped))
+            if (_equipped == null)
+                return;
+
+            if (!Owns(_equipped))
                 Equip(null, force: true);
+            else if (!_equipped.enabled && itemId == _equipped.Config.AmmoItemId)
+                _equipped.ReportAmmo(); // A gun that is off does not hear about dropped ammo.
         }
 
         private void Equip(Gun gun, bool force)
@@ -110,6 +123,8 @@ namespace TestGame.Gameplay
             _equipped = gun;
             if (gun != null)
                 gun.ReportAmmo();
+            else
+                GameEvents.RaiseAmmoChanged(new AmmoChangedEvent(0, 0));
             if (changed)
                 EquippedChanged?.Invoke(gun);
         }

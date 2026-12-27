@@ -7,6 +7,15 @@ namespace TestGame.Gameplay
     /// <summary>Everything a checkpoint remembers: the player's state and what has changed in the level.</summary>
     internal sealed class CheckpointData
     {
+        /// <summary>An item the player threw out of the inventory, lying in the level.</summary>
+        public struct Dropped
+        {
+            public InventorySlot Item;
+            public int MaxStack;
+            public Vector3 Position;
+            public Quaternion Rotation;
+        }
+
         public string ScenePath;
         public string RadioId;
 
@@ -28,6 +37,7 @@ namespace TestGame.Gameplay
         public string EquippedWeapon;
 
         public readonly HashSet<string> PickedUp = new();
+        public readonly List<Dropped> DroppedItems = new();
         public readonly HashSet<string> UnlockedDoors = new();
 
         /// <summary>Open doors and the angle each one was opened to.</summary>

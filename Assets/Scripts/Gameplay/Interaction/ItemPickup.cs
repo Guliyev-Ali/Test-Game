@@ -20,16 +20,34 @@ namespace TestGame.Gameplay
 
         public string ItemId => _itemId;
 
+        /// <summary>What the pickup gives, for saving.</summary>
+        internal InventorySlot Content => new InventorySlot(_itemId, _displayName, _kind, _count);
+
+        internal int MaxStack => _maxStack;
+
         private Renderer[] _renderers;
         private MaterialPropertyBlock _highlight;
 
         private void Awake()
         {
-            InteractionPrompt = "Press E to pick up " + _displayName;
+            UpdatePrompt();
             _renderers = GetComponentsInChildren<MeshRenderer>();
             _highlight = new MaterialPropertyBlock();
             _highlight.SetColor("_BaseColor", new Color(1f, 0.9f, 0.36f));
         }
+
+        /// <summary>Makes this the pickup of an item thrown out of the inventory.</summary>
+        internal void SetContent(InventorySlot item, int maxStack)
+        {
+            _itemId = item.ItemId;
+            _displayName = item.DisplayName;
+            _kind = item.Kind;
+            _count = Mathf.Max(1, item.Count);
+            _maxStack = Mathf.Max(1, maxStack);
+            UpdatePrompt();
+        }
+
+        private void UpdatePrompt() => InteractionPrompt = "Press E to pick up " + _displayName;
 
         internal void SetHighlighted(bool highlighted)
         {
@@ -53,8 +71,13 @@ namespace TestGame.Gameplay
         {
             if (!CanInteract(interactor)) return;
 
-            if (interactor.GetComponent<Inventory>().TryAdd(_itemId, _displayName, _kind, _maxStack, _count))
-                gameObject.SetActive(false);
+            if (!interactor.GetComponent<Inventory>().TryAdd(_itemId, _displayName, _kind, _maxStack, _count))
+                return;
+
+            gameObject.SetActive(false);
+            // The level's own pickups stay, turned off: the checkpoint and dropped items need them.
+            if (TryGetComponent(out DroppedItem _))
+                Destroy(gameObject);
         }
     }
 }

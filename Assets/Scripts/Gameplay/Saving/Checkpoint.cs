@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace TestGame.Gameplay
     /// <summary>
     /// The last save made at a radio. When the same level is loaded again (after death), the player and the level
     /// are put back the way they were at the save: position, health, stamina, flashlight, inventory, guns, and the
-    /// items picked up, doors unlocked, scares seen and enemies killed. Kept in memory for the play session;
+    /// items picked up or dropped, doors unlocked, scares seen and enemies killed. Kept in memory for the play session;
     /// saving to disk comes later.
     /// </summary>
     [NoAutoStaticsCleanup] // ResetForPlayMode clears the save and the listeners when Play Mode starts.
@@ -103,7 +104,18 @@ namespace TestGame.Gameplay
         {
             foreach (ItemPickup pickup in FindInScene<ItemPickup>(scene))
             {
-                if (!pickup.gameObject.activeSelf)
+                if (pickup.TryGetComponent(out DroppedItem _))
+                {
+                    if (pickup.gameObject.activeSelf)
+                        data.DroppedItems.Add(new CheckpointData.Dropped
+                        {
+                            Item = pickup.Content,
+                            MaxStack = pickup.MaxStack,
+                            Position = pickup.transform.position,
+                            Rotation = pickup.transform.rotation
+                        });
+                }
+                else if (!pickup.gameObject.activeSelf)
                     data.PickedUp.Add(PathOf(pickup.transform));
             }
 
@@ -176,6 +188,7 @@ namespace TestGame.Gameplay
                 if (root.CompareTag(PlayerTag))
                 {
                     RestorePlayer(root);
+                    RestoreDroppedItems(root);
                     break;
                 }
             }
@@ -212,9 +225,18 @@ namespace TestGame.Gameplay
 
         }
 
-        private static T[] FindInScene<T>(Scene scene) where T : Component
+        // Last: new objects must not change the sibling indices the saved paths are built from.
+        private static void RestoreDroppedItems(GameObject player)
         {
-            var found = new System.Collections.Generic.List<T>();
+            IReadOnlyList<ItemPickup> looks =
+                player.TryGetComponent(out Inventory inventory) ? inventory.DropLooks : null;
+            foreach (CheckpointData.Dropped item in _data.DroppedItems)
+                DroppedItem.Restore(player.transform, item, looks);
+        }
+
+        internal static T[] FindInScene<T>(Scene scene) where T : Component
+        {
+            var found = new List<T>();
             foreach (GameObject root in scene.GetRootGameObjects())
                 found.AddRange(root.GetComponentsInChildren<T>(true));
 
