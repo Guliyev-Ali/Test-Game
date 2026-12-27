@@ -57,6 +57,12 @@ namespace TestGame.Levels
         [SerializeField, Min(0.1f)] private float _doorCloseTime = 2.55f;
         [SerializeField, Min(0f)] private float _autoCloseDelay = 6f;
 
+        [Header("Cabin audio")]
+        [SerializeField] private AudioSource _speaker;
+        [SerializeField] private AudioClip _drive;
+        [SerializeField] private AudioClip _slide;
+        private bool _audioPaused;
+
         private State _state = State.Idle;
         private int _currentFloor;
         private int _targetFloor;
@@ -95,6 +101,14 @@ namespace TestGame.Levels
         private void Update()
         {
             if (_carPivot == null) return;
+
+            bool paused = Time.timeScale == 0f;
+            if (_speaker != null && paused != _audioPaused)
+            {
+                if (paused) _speaker.Pause();
+                else _speaker.UnPause();
+                _audioPaused = paused;
+            }
 
             _stateTime += Time.deltaTime;
 
@@ -210,6 +224,7 @@ namespace TestGame.Levels
 
         private void StartOpening()
         {
+            PlaySound(_slide, _doorOpenTime, 0.72f);
             _state = State.Opening;
             _stateTime = 0f;
             PlayDoors(DoorsOpenClip);
@@ -217,6 +232,7 @@ namespace TestGame.Levels
 
         private void StartClosing()
         {
+            PlaySound(_slide, _doorCloseTime, 0.48f);
             _state = State.Closing;
             _stateTime = 0f;
             PlayDoors(DoorsCloseClip);
@@ -233,7 +249,17 @@ namespace TestGame.Levels
             _moveBaseX = local.x;
             _moveBaseZ = local.z;
             _moveDuration = _rideDuration * Mathf.Max(1, Mathf.Abs(floor - _currentFloor));
+            PlaySound(_drive, _moveDuration, 0.66f);
             _moveElapsed = 0f;
+        }
+
+        private void PlaySound(AudioClip clip, float duration, float volume)
+        {
+            if (_speaker == null || clip == null) return;
+            _speaker.clip = clip;
+            _speaker.pitch = clip.length / Mathf.Max(0.01f, duration);
+            _speaker.volume = volume;
+            _speaker.Play();
         }
 
         private void UpdateMove()
