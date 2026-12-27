@@ -18,6 +18,7 @@
 - **C-04 — CI-проверки ассетов.** Добавить в `.github` проверку: у каждого ассета и папки в `Assets/` есть `.meta`, GUID уникальны, в `Assets/` нет временных файлов. Без секретов и лицензии Unity.
 - **C-05 — Input actions фонаря и перезарядки.** Добавить в `Assets/InputSystem_Actions.inputactions` (карта `Player`) действия `Flashlight` (F) и `Reload` (R); существующие действия не переименовывать и не ломать. Нужно до A-02 и A-05.
 - **C-06 — Пакет `com.unity.ai.navigation`.** Добавить пакет в `Packages/manifest.json` (версия под Unity 6000.7.1f1), проверить компиляцию. Нужно до A-07; настройка NavMesh на уровне — зона B по договорённости с A.
+- **C-07 — Контракт выброса предмета.** Добавить в `Assets/Scripts/Core/Contracts/GameEvents.cs` событие `InventorySlotDropRequested` (`Action<int>`, индекс 0–5), метод `RaiseInventorySlotDropRequested(int)` и сброс в `Reset()`; описать в `docs/ARCHITECTURE.md`. Нужно до A-10 и B-06.
 
 ## Gameplay (зона A)
 
@@ -38,3 +39,8 @@
 - **B-03 — Пауза, смерть и рестарт.** Меню паузы и экран смерти в `Assets/Prefabs/UI/`: продолжить, рестарт, выход. Скрипты — в `Assets/Scripts/UI/`, без зависимости от `Gameplay`. Зависит от C-01, C-02.
 - **B-04 — Инвентарь UI.** Панель на 6 ячеек в `Assets/Prefabs/UI/`: слоты, выбранный предмет, использование; подписка на `InventoryChanged`, без ссылок на `Gameplay`. Зависит от C-01, A-06.
 - **B-05 — Звук и атмосфера MVP.** Подобрать и добавить в `Assets/Audio/` звуки шагов, выстрела и перезарядки, двери, рации, скримера, эмбиент и дождь; только лицензии, разрешающие коммерческое распространение, с записью в `CREDITS.md`. Расставить AudioSource в уровне и префабах.
+
+## Дополнительно (сверх MVP)
+
+- **A-10 — Выброс предмета из инвентаря (Gameplay).** В `Assets/Scripts/Gameplay/Interaction/Inventory.cs` подписаться на `GameEvents.InventorySlotDropRequested` и добавить публичный `DropSlot(int index)`: только при открытом инвентаре, для непустого слота убрать предмет из слота и вернуть его в мир перед игроком как `ItemPickup` с тем же `_itemId`, `_displayName`, `_kind`, числом из слота и `_maxStack`. Коллайдер, подсветка и подбор по E должны работать, предмет не проваливается под пол; выброшенное оружие снимается существующим `WeaponHolder.OnInventoryChanged`. Проверить `Checkpoint`: без дублей после рестарта/загрузки, поведение выброшенных предметов описать в PR. Контракт `InventorySlotDropRequested` уже в `main`.
+- **B-06 — Кнопка DROP в окне инвентаря (UI).** В `Assets/Scripts/UI/InventoryWindowView.cs` и `Assets/Prefabs/UI/InventoryWindow.prefab` добавить кнопку `DROP` рядом с `CLOSE`: активна только при выбранном непустом слоте, по клику поднимает `GameEvents.RaiseInventorySlotDropRequested(selectedIndex)`; без ссылок на `Gameplay`. Выбор слота для выброса не должен вынуждать использовать предмет (решение в рамках префаба/скрипта зоны B: например, отдельная кнопка выбора или `DROP` у каждого слота). Контракт `InventorySlotDropRequested` уже в `main`.
