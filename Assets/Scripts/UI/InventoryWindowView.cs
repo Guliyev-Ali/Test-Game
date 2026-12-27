@@ -16,12 +16,14 @@ namespace TestGame.UI
         [SerializeField] private Button _closeButton;
         [SerializeField] private Button _useButton;
         [SerializeField] private Button _dropButton;
+        [SerializeField] private Texture2D _cursor;
         [SerializeField] private Text _selectionLabel;
         [SerializeField] private Color _slotColor = new Color(0.13f, 0.14f, 0.16f, 0.97f);
         [SerializeField] private Color _selectedColor = new Color(0.50f, 0.38f, 0.15f, 0.98f);
 
         private InventoryChangedEvent _inventory;
         private int _selected = -1;
+        private bool _ownsCursor;
 
         private void Awake()
         {
@@ -53,6 +55,7 @@ namespace TestGame.UI
             GameEvents.InventoryOpenChanged -= OnOpenChanged;
             GameEvents.InventoryChanged -= OnInventoryChanged;
             GameEvents.DemoEnded -= OnDemoEnded;
+            SetWindowVisible(false);
         }
 
         private void OnOpenChanged(bool open) => SetWindowVisible(open);
@@ -124,6 +127,12 @@ namespace TestGame.UI
         {
             if (visible)
                 Select(_inventory.SelectedIndex);
+            if (_cursor != null && _ownsCursor != visible)
+            {
+                // Hotspot at the tallest fingertip, measured from the top left.
+                Cursor.SetCursor(visible ? _cursor : null, visible ? new Vector2(21f, 1f) : Vector2.zero, CursorMode.Auto);
+                _ownsCursor = visible;
+            }
             if (_window != null && _window.activeSelf != visible)
                 _window.SetActive(visible);
         }
