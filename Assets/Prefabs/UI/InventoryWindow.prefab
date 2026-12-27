@@ -2353,6 +2353,7 @@ MonoBehaviour:
   _closeButton: {fileID: 5155865342436217631}
   _useButton: {fileID: 4471806757949098242}
   _dropButton: {fileID: 1432249321584409790}
+  _cursor: {fileID: 2800000, guid: c7c60416f53698a4a8f09aaa016ec105, type: 3}
   _selectionLabel: {fileID: 4425404961534548349}
   _slotColor: {r: 0.13, g: 0.14, b: 0.16, a: 0.97}
   _selectedColor: {r: 0.5, g: 0.38, b: 0.15, a: 0.98}
