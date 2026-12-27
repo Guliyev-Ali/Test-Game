@@ -148,7 +148,12 @@ Shader "Hospital/TwoTone Painted Wall"
 
                 URP_LIGHT_ACCUM4 color = UniversalFragmentPBR(inputData, surfaceData,
                     false, true, false, false, true, false, true);
-                return half4(color.rgb, 1.0);
+
+                // Roll off strong flashlight highlights without flattening the plaster texture.
+                float peak = max(color.r, max(color.g, color.b)) / max(detail, 0.01h);
+                float excess = max(peak - 0.20, 0.0);
+                float compressed = 0.20 + excess / (1.0 + excess / 0.40);
+                return half4(color.rgb * (compressed / max(peak, 0.20)), 1.0);
             }
             ENDHLSL
         }
