@@ -271,6 +271,8 @@ MonoBehaviour:
   _aimRecoilShare: 0.5
   _reloadOffset: {x: 0.02, y: -0.12, z: -0.03}
   _reloadTilt: {x: 25, y: 0, z: 35}
+  _codeMotionShare: 0
+  _blendTime: 0.1
 --- !u!114 &8323956109686162696
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1051,6 +1053,7 @@ MonoBehaviour:
     Kind: 4
     Count: 1
     MaxStack: 1
+  _dropLooks: []
 --- !u!114 &7852821444310650944
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1222,6 +1225,7 @@ MonoBehaviour:
   - {fileID: 8323956109686162696}
   - {fileID: 3520210822408076755}
   _inventory: {fileID: 194421384320563981}
+  _switchClip: {fileID: 8300000, guid: b3e7c226195296045b823e6e3a956611, type: 3}
 --- !u!114 &1668887582472342492
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2212,6 +2216,8 @@ MonoBehaviour:
   _aimRecoilShare: 0.5
   _reloadOffset: {x: 0.02, y: -0.12, z: -0.03}
   _reloadTilt: {x: 25, y: 0, z: 35}
+  _codeMotionShare: 0
+  _blendTime: 0.1
 --- !u!114 &5622724792159632877
 MonoBehaviour:
   m_ObjectHideFlags: 0

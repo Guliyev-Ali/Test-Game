@@ -29,6 +29,9 @@ namespace TestGame.Core
         /// <summary>Raised by UI when the player asks to drop a slot's item. Payload is a zero-based slot index (0-5).</summary>
         public static event Action<int> InventorySlotDropRequested;
 
+        /// <summary>Move a whole stack or exchange two slots (source and destination, zero-based).</summary>
+        public static event Action<int, int> InventorySlotMoveRequested;
+
         /// <summary>Raised by gameplay when aiming starts (true) or stops (false).</summary>
         public static event Action<bool> AimingChanged;
 
@@ -59,6 +62,9 @@ namespace TestGame.Core
         public static void RaiseInventorySlotDropRequested(int slotIndex) =>
             InventorySlotDropRequested?.Invoke(slotIndex);
 
+        public static void RaiseInventorySlotMoveRequested(int from, int to) =>
+            InventorySlotMoveRequested?.Invoke(from, to);
+
         public static void RaiseAimingChanged(bool isAiming) => AimingChanged?.Invoke(isAiming);
 
         public static void RaiseDemoEnded() => DemoEnded?.Invoke();
@@ -77,6 +83,7 @@ namespace TestGame.Core
             InventoryCloseRequested = null;
             InventorySlotUseRequested = null;
             InventorySlotDropRequested = null;
+            InventorySlotMoveRequested = null;
             AimingChanged = null;
             DemoEnded = null;
         }

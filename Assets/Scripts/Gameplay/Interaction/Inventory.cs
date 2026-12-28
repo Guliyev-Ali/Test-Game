@@ -89,6 +89,7 @@ namespace TestGame.Gameplay
                 _health.Died += OnDied;
             GameEvents.InventorySlotUseRequested += OnSlotUseRequested;
             GameEvents.InventorySlotDropRequested += OnSlotDropRequested;
+            GameEvents.InventorySlotMoveRequested += OnSlotMoveRequested;
             GameEvents.InventoryCloseRequested += OnCloseRequested;
         }
 
@@ -98,6 +99,7 @@ namespace TestGame.Gameplay
                 _health.Died -= OnDied;
             GameEvents.InventorySlotUseRequested -= OnSlotUseRequested;
             GameEvents.InventorySlotDropRequested -= OnSlotDropRequested;
+            GameEvents.InventorySlotMoveRequested -= OnSlotMoveRequested;
             GameEvents.InventoryCloseRequested -= OnCloseRequested;
             SetOpen(false);
         }
@@ -115,6 +117,22 @@ namespace TestGame.Gameplay
         }
 
         private void OnSlotDropRequested(int index) => DropSlot(index);
+
+        private void OnSlotMoveRequested(int from, int to)
+        {
+            if (!IsOpen || from == to || from < 0 || from >= SlotCount || to < 0 || to >= SlotCount ||
+                _slots[from].IsEmpty)
+                return;
+
+            // Keep stack limits and selection with their items. No items were added or consumed.
+            (_slots[from], _slots[to]) = (_slots[to], _slots[from]);
+            if (_selected == from)
+                Select(to);
+            else if (_selected == to)
+                Select(from);
+            else
+                Report();
+        }
 
         private void OnCloseRequested() => SetOpen(false);
 
