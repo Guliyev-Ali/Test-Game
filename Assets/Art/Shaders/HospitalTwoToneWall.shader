@@ -62,6 +62,7 @@ Shader "Hospital/TwoTone Painted Wall"
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
@@ -152,7 +153,7 @@ Shader "Hospital/TwoTone Painted Wall"
                 // Roll off strong flashlight highlights without flattening the plaster texture.
                 float peak = max(color.r, max(color.g, color.b)) / max(detail, 0.01h);
                 float excess = max(peak - 0.20, 0.0);
-                float compressed = 0.20 + excess / (1.0 + excess / 0.40);
+                float compressed = 0.20 + excess / (1.0 + excess / 0.75);
                 return half4(color.rgb * (compressed / max(peak, 0.20)), 1.0);
             }
             ENDHLSL

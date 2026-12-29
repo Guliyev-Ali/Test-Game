@@ -2,7 +2,7 @@ Shader "Hospital/Night Shift"
 {
     Properties
     {
-        _Mode("0: blued metal, 1: cloth, 2: painted, 3: garden, 4: tube", Float) = 0
+        _Mode("0: blued metal, 1: cloth, 2: painted, 3: garden, 4: tube, 5: soil", Float) = 0
         _Tint("Tint", Color) = (1,1,1,1)
         _BaseMap("Surface", 2D) = "white" {}
         _Cutoff("Leaf mask", Range(0,1)) = 0
@@ -25,6 +25,7 @@ Shader "Hospital/Night Shift"
             #pragma multi_compile _ _LIGHT_LAYERS
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -70,7 +71,8 @@ Shader "Hospital/Night Shift"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half3 n = normalize(i.normal);
-                if (_Mode > 3.5) return half4(i.color * (0.46h + 0.54h * abs(n.y)), 1);
+                if (_Mode > 3.5 && _Mode < 4.5) return half4(i.color * (0.46h + 0.54h * abs(n.y)), 1);
+                if (_Mode > 4.5) i.uv = i.positionWS.xz * 0.22;
                 half4 surface = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 #ifdef _ALPHATEST_ON
                     clip(surface.a - _Cutoff);
@@ -78,9 +80,12 @@ Shader "Hospital/Night Shift"
                 i.color *= surface.rgb;
                 if (_Mode > 2.5)
                 {
-                    half3 moon = half3(0.50,0.73,0.91) * (0.24h + 0.35h * saturate(n.y + n.x * 0.4h));
+                    half3 moon = half3(0.61,0.76,0.88) * (0.26h + 0.32h * saturate(n.y + n.x * 0.4h));
+                    half damp = 0.92h + 0.08h * sin(dot(i.positionWS.xz, float2(1.8, 2.5)) + 0.7 * sin(i.positionWS.z));
+                    half edge = 1 - saturate(abs(dot(n, GetWorldSpaceNormalizeViewDir(i.positionWS))));
+                    half3 wet = half3(0.003,0.006,0.007) * edge * edge * saturate(n.y + 0.2h);
                     half mist = smoothstep(5, 28, distance(i.positionWS, _WorldSpaceCameraPos));
-                    return half4(lerp(moon * i.color, half3(0.038,0.071,0.105), mist), 1);
+                    return half4(lerp(moon * i.color * damp + wet, half3(0.038,0.071,0.105), mist), 1);
                 }
 
                 half3 eye = GetWorldSpaceNormalizeViewDir(i.positionWS);
@@ -93,7 +98,7 @@ Shader "Hospital/Night Shift"
                 uint count = GetAdditionalLightsCount();
                 uint renderingLayers = GetMeshRenderingLayer();
                 LIGHT_LOOP_BEGIN(count)
-                    Light l = GetAdditionalLight(lightIndex, i.positionWS);
+                    Light l = GetAdditionalLight(lightIndex, i.positionWS, half4(1,1,1,1));
                     if (!IsMatchingLightLayer(l, renderingLayers)) continue;
                     half3 power = l.color * min(l.distanceAttenuation, 4.0);
                     light += power * saturate(dot(n,l.direction)) * 0.34h;
@@ -105,7 +110,7 @@ Shader "Hospital/Night Shift"
                 half cloth = step(0.5h, _Mode) - step(1.5h, _Mode);
                 // Soft bounce on the viewmodel, independent of the corridor lights.
                 half bounce = saturate(dot(n, half3(-0.44h,0.82h,-0.36h)) * 0.55h + 0.45h);
-                light += half3(0.24h,0.29h,0.34h) * (cloth + metal * 0.61h) * bounce;
+                light += half3(0.21h,0.25h,0.29h) * (cloth + metal * 0.61h) * bounce;
                 half3 sheen = half3(0.68,0.81,1) * ((0.004h + 0.031h * metal + 0.011h * cloth) * rim
                     + cloth * (0.003h + 0.009h * bounce) + metal * 0.017h * bounce * bounce);
                 return half4(i.color * light * (0.86h + wear * 0.28h) + spec + sheen, 1);

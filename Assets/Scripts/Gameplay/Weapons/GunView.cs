@@ -47,6 +47,8 @@ namespace TestGame.Gameplay
         private Quaternion _restRotation;
         private float _recoil;
         private float _flashEndTime;
+        private Quaternion _switchRotation = Quaternion.identity;
+        private Vector3 _switchOffset;
 
         private void Awake()
         {
@@ -93,8 +95,9 @@ namespace TestGame.Gameplay
                 * (_hasShoot ? _codeMotionShare : 1f);
             Vector3 pose = Vector3.Lerp(_restPosition, _aimPosition, aim);
 
-            _model.localPosition = pose + Vector3.back * (kick * config.RecoilBack) + _reloadOffset * reload;
-            _model.localRotation = _restRotation
+            _model.localPosition = _switchRotation * (pose + Vector3.back * (kick * config.RecoilBack)
+                + _reloadOffset * reload) + _switchOffset;
+            _model.localRotation = _switchRotation * _restRotation
                 * Quaternion.Euler(-kick * config.RecoilKick, 0f, 0f)
                 * Quaternion.Euler(_reloadTilt * reload);
 
@@ -102,9 +105,35 @@ namespace TestGame.Gameplay
                 _muzzleLight.enabled = Time.time < _flashEndTime;
         }
 
+        // Both hands stay on their grips. Swing around the camera, not the mesh origin:
+        // rotating the long gun around its receiver would lift the stock into the lens.
+        internal void SetSwitchPose(float progress, bool drawing)
+        {
+            bool longGun = _gun.Config.Automatic;
+            float t = Mathf.Clamp01(progress);
+            // Pass through the lower edge at speed, easing only near the ready pose.
+            float travel = drawing ? 1f - Mathf.Clamp01(t / 0.86f) : t;
+            float down = travel * travel * (drawing ? travel : 1f);
+            float arc = 4f * down * (1f - down);
+            float settle = drawing ? Mathf.Sin(Mathf.PI * Mathf.InverseLerp(0.49f, 1f, t)) : 0f;
+            settle *= settle;
+            float side = longGun ? -1f : 1f;
+            float pitch = 43f * down - (longGun ? 1.8f : 1.1f) * settle;
+            float yaw = side * (9f * down + (drawing ? 4f : 2f) * arc);
+            float roll = (longGun ? 18f : -22f) * down + (drawing ? 6f : -5f) * arc;
+            _switchRotation = Quaternion.Euler(pitch, yaw, roll);
+            _switchOffset = new Vector3(side * 0.026f * arc, -0.065f * down,
+                -0.035f * arc + 0.007f * settle);
+        }
+
         /// <summary>Shows or hides the model, when the weapon is drawn or put away.</summary>
         public void SetVisible(bool visible)
         {
+            if (!visible)
+            {
+                _switchRotation = Quaternion.identity;
+                _switchOffset = Vector3.zero;
+            }
             _model.gameObject.SetActive(visible);
             enabled = visible;
         }

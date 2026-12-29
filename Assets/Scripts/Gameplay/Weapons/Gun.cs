@@ -108,7 +108,7 @@ namespace TestGame.Gameplay
         /// <summary>Fires one shot if the gun is ready. Returns true when a round was fired.</summary>
         public bool TryFire()
         {
-            if (IsReloading || Time.time < _nextShotTime)
+            if (!isActiveAndEnabled || IsReloading || Time.time < _nextShotTime)
                 return false;
 
             if (_inMagazine <= 0)
@@ -132,7 +132,7 @@ namespace TestGame.Gameplay
         /// <summary>Starts a reload when the magazine is not full and spare ammo exists.</summary>
         public bool StartReload()
         {
-            if (IsReloading || _inMagazine >= _config.MagazineSize || Reserve <= 0)
+            if (!isActiveAndEnabled || IsReloading || _inMagazine >= _config.MagazineSize || Reserve <= 0)
                 return false;
 
             IsReloading = true;

@@ -7,15 +7,23 @@ namespace TestGame.Gameplay
     /// <summary>
     /// The guns the player can hold. Only one is drawn at a time; the others are put away. A gun can be drawn only
     /// while its item (from <see cref="WeaponConfig.ItemId"/>) is in the inventory. Using a weapon's inventory slot
-    /// draws it, and a newly picked-up weapon is drawn at once.
+    /// draws it. Picking up a new weapon starts the same transition.
     /// </summary>
     public sealed class WeaponHolder : MonoBehaviour, IInventoryItemUser
     {
         [Tooltip("Every gun the player can carry. Each one sits on its own child object with its view.")]
         [SerializeField] private Gun[] _guns = Array.Empty<Gun>();
         [SerializeField] private Inventory _inventory;
+        [SerializeField] private AudioClip _switchClip;
 
+        private const float SwitchDuration = 1.5f;
+        private const float Handoff = 0.60f;
         private Gun _equipped;
+        private Gun _target;
+        private double _elapsed;
+        private double _lastTime;
+        private AudioSource _sound;
+        private bool _paused;
 
         /// <summary>Raised after a different weapon was drawn (null: none).</summary>
         public event Action<Gun> EquippedChanged;
@@ -29,6 +37,13 @@ namespace TestGame.Gameplay
         // Not in OnEnable: the open inventory turns this component off, and a weapon can be dropped from there.
         private void Awake()
         {
+            if (_switchClip != null)
+            {
+                _sound = gameObject.AddComponent<AudioSource>();
+                _sound.playOnAwake = false;
+                _sound.clip = _switchClip;
+                _sound.volume = 0.8f;
+            }
             if (_inventory != null)
                 _inventory.Changed += OnInventoryChanged;
         }
@@ -41,12 +56,14 @@ namespace TestGame.Gameplay
 
         private void OnEnable()
         {
-            if (_equipped != null)
+            _lastTime = Time.timeAsDouble;
+            if (_target == null && _equipped != null)
                 SetDrawn(_equipped, true);
         }
 
         private void OnDisable()
         {
+            PauseSound(true);
             // Death or a cutscene: nothing can fire, but the drawn gun stays in view.
             foreach (Gun gun in _guns)
             {
@@ -67,7 +84,7 @@ namespace TestGame.Gameplay
                 }
             }
 
-            Equip(_equipped != null ? _equipped : first, force: true);
+            Equip(_equipped != null ? _equipped : first);
         }
 
         public ItemUseResult TryUse(InventorySlot item)
@@ -76,7 +93,7 @@ namespace TestGame.Gameplay
             if (gun == null)
                 return ItemUseResult.NotUsed;
 
-            Equip(gun, force: false);
+            RequestWeapon(gun);
             return ItemUseResult.Used;
         }
 
@@ -93,24 +110,93 @@ namespace TestGame.Gameplay
             Gun picked = Find(itemId);
             if (isActiveAndEnabled && picked != null && picked != _equipped && Owns(picked))
             {
-                Equip(picked, force: false);
+                RequestWeapon(picked);
                 return;
             }
 
+            if (_target != null && !Owns(_target))
+                EndSwitch();
             if (_equipped == null)
                 return;
 
             if (!Owns(_equipped))
-                Equip(null, force: true);
+                Equip(null);
             else if (!_equipped.enabled && itemId == _equipped.Config.AmmoItemId)
                 _equipped.ReportAmmo(); // A gun that is off does not hear about dropped ammo.
         }
 
-        private void Equip(Gun gun, bool force)
+        private void RequestWeapon(Gun gun)
+        {
+            if (gun == _equipped || _target != null || !Owns(gun))
+                return;
+            if (_equipped == null)
+            {
+                Equip(gun);
+                return;
+            }
+
+            // Keep the view alive while disabling fire, ADS and reload. Inventory use can
+            // request a switch while this component is disabled; resume on close.
+            _target = gun;
+            _elapsed = 0f;
+            _lastTime = Time.timeAsDouble;
+            _equipped.enabled = false;
+        }
+
+        private void Update()
+        {
+            if (_target == null)
+                return;
+            PauseSound(Time.timeScale == 0f);
+            _elapsed += Time.timeAsDouble - _lastTime;
+            _lastTime = Time.timeAsDouble;
+            float elapsed = (float)_elapsed;
+            if (elapsed < Handoff)
+            {
+                if (_equipped != null && _equipped.TryGetComponent(out GunView outgoing))
+                    outgoing.SetSwitchPose(elapsed / Handoff, drawing: false);
+                return;
+            }
+
+            if (_equipped != _target)
+            {
+                Equip(_target);
+                if (_sound != null)
+                    _sound.Play();
+            }
+            if (elapsed >= SwitchDuration)
+                EndSwitch();
+            else if (_equipped.TryGetComponent(out GunView incoming))
+                incoming.SetSwitchPose((elapsed - Handoff) / (SwitchDuration - Handoff), drawing: true);
+        }
+
+        private void PauseSound(bool pause)
+        {
+            if (_sound == null || _target == null || pause == _paused)
+                return;
+            _paused = pause;
+            if (pause)
+                _sound.Pause();
+            else
+                _sound.UnPause();
+        }
+
+        private void EndSwitch()
+        {
+            _target = null;
+            _paused = false;
+            if (_sound != null)
+                _sound.Stop();
+            if (_equipped == null)
+                return;
+            if (_equipped.TryGetComponent(out GunView view))
+                view.SetSwitchPose(1f, drawing: true);
+            _equipped.enabled = isActiveAndEnabled && Owns(_equipped);
+        }
+
+        private void Equip(Gun gun)
         {
             if (gun != null && !Owns(gun))
-                return;
-            if (!force && gun == _equipped)
                 return;
 
             foreach (Gun other in _guns)
@@ -129,9 +215,9 @@ namespace TestGame.Gameplay
                 EquippedChanged?.Invoke(gun);
         }
 
-        private static void SetDrawn(Gun gun, bool drawn)
+        private void SetDrawn(Gun gun, bool drawn)
         {
-            gun.enabled = drawn;
+            gun.enabled = drawn && _target == null;
             if (gun.TryGetComponent(out GunView view))
                 view.SetVisible(drawn);
         }
