@@ -119,12 +119,13 @@ Core  ←  Gameplay
 |---------|---------|---------------|-------|
 | `InventoryOpenChanged` | `bool` (открыто) | Gameplay (`Inventory`) | Окно инвентаря открывается и закрывается по `I` / `Tab`; `Esc` только закрывает окно, как и кнопка закрытия в UI, смерть или выключение; UI только показывает или прячет окно |
 | `InventoryCloseRequested` | нет | UI (необязательно) | Нажата кнопка закрытия в окне инвентаря; Gameplay закрывает инвентарь штатным путём |
-| `InventorySlotUseRequested` | `int` (индекс 0–5) | UI | Клик по ячейке инвентаря; Gameplay проверяет индекс и вызывает `Inventory.UseSlot(i)`, результат приходит в `InventoryChanged` |
-| `InventorySlotDropRequested` | `int` (индекс 0–5) | UI | Нажата кнопка `DROP` в окне инвентаря; Gameplay проверяет индекс и выбрасывает предмет из указанного слота в мир, результат приходит в `InventoryChanged` |
+| `InventorySlotUseRequested` | `int` (индекс 0–5) | UI | Двойной клик по ячейке инвентаря; Gameplay проверяет индекс и вызывает `Inventory.UseSlot(i)`, результат приходит в `InventoryChanged` |
+| `InventorySlotDropRequested` | `int` (индекс 0–5) | UI | Перетаскивание ячейки за пределы окна инвентаря; Gameplay проверяет индекс и выбрасывает предмет из указанного слота в мир, результат приходит в `InventoryChanged` |
+| `InventorySlotMoveRequested` | `int, int` (откуда и куда, индексы 0–5) | UI | Перетаскивание ячейки на другую ячейку; Gameplay проверяет индексы, переносит предмет или меняет предметы местами, результат приходит в `InventoryChanged` |
 | `AimingChanged` | `bool` (прицеливание) | Gameplay (`WeaponAim`) | Начало или конец прицеливания (ПКМ / LT); UI скрывает или возвращает прицел в центре |
 | `DemoEnded` | нет | Gameplay (`DemoEnding`) | Начало финального затемнения после плёнки; UI рисует экран «To be continued» |
 
-Методы-подъёмники: `RaiseInventoryOpenChanged(bool)`, `RaiseInventoryCloseRequested()`, `RaiseInventorySlotUseRequested(int)`, `RaiseInventorySlotDropRequested(int)`, `RaiseAimingChanged(bool)`, `RaiseDemoEnded()`.
+Методы-подъёмники: `RaiseInventoryOpenChanged(bool)`, `RaiseInventoryCloseRequested()`, `RaiseInventorySlotUseRequested(int)`, `RaiseInventorySlotDropRequested(int)`, `RaiseInventorySlotMoveRequested(int, int)`, `RaiseAimingChanged(bool)`, `RaiseDemoEnded()`.
 
 ## 5. Сцены и префабы
 
